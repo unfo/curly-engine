@@ -1,0 +1,193 @@
+[
+ {
+  "id": "aspirin",
+  "category": [
+   "medicine"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Aspirin",
+   "fi": "Aspiriini"
+  },
+  "formula": "C9H8O4",
+  "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+  "clue": {
+   "en": "Benzene ring with an ester and a carboxylic acid on neighbouring carbons.",
+   "fi": "Bentseenirengas, jonka vierekkäisissä hiilissä on esteri ja karboksyylihappo."
+  },
+  "iupac": {
+   "en": "2-acetyloxybenzoic acid",
+   "fi": "2-asetyylioksibentsoehappo"
+  }
+ },
+ {
+  "id": "paracetamol",
+  "category": [
+   "medicine"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Paracetamol",
+   "fi": "Parasetamoli"
+  },
+  "formula": "C8H9NO2",
+  "smiles": "CC(=O)Nc1ccc(O)cc1",
+  "clue": {
+   "en": "Benzene ring: OH on one end, amide (N–C=O) on the opposite end.",
+   "fi": "Bentseenirengas: toisessa päässä OH, vastakkaisessa päässä amidi (N–C=O)."
+  },
+  "iupac": {
+   "en": "N-(4-hydroxyphenyl)acetamide",
+   "fi": "N-(4-hydroksifenyyli)asetamidi"
+  }
+ },
+ {
+  "id": "ibuprofen",
+  "category": [
+   "medicine"
+  ],
+  "difficulty": 3,
+  "name": {
+   "en": "Ibuprofen",
+   "fi": "Ibuprofeeni"
+  },
+  "formula": "C13H18O2",
+  "smiles": "CC(C)Cc1ccc(cc1)C(C)C(=O)O",
+  "clue": {
+   "en": "Benzene ring, isobutyl on one side, a propanoic-acid piece on the other.",
+   "fi": "Bentseenirengas, toisella puolella isobutyyli, toisella propaanihappo-osa."
+  },
+  "iupac": {
+   "en": "2-[4-(2-methylpropyl)phenyl]propanoic acid",
+   "fi": "2-[4-(2-metyylipropyyli)fenyyli]propaanihappo"
+  }
+ },
+ {
+  "id": "caffeine",
+  "category": [
+   "medicine",
+   "food"
+  ],
+  "difficulty": 3,
+  "name": {
+   "en": "Caffeine",
+   "fi": "Kofeiini"
+  },
+  "formula": "C8H10N4O2",
+  "smiles": "Cn1cnc2c1c(=O)n(C)c(=O)n2C",
+  "clue": {
+   "en": "Two fused rings (purine) with three N–CH3 and two C=O; no OH.",
+   "fi": "Kaksi sulautunutta rengasta (puriini), kolme N–CH3 ja kaksi C=O; ei OH:ta."
+  },
+  "iupac": {
+   "en": "1,3,7-trimethylpurine-2,6-dione",
+   "fi": "1,3,7-trimetyylipuriini-2,6-dioni"
+  }
+ },
+ {
+  "id": "nicotine",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 3,
+  "name": {
+   "en": "Nicotine",
+   "fi": "Nikotiini"
+  },
+  "formula": "C10H14N2",
+  "smiles": "CN1CCCC1c1cccnc1",
+  "clue": {
+   "en": "Pyridine ring joined to a pyrrolidine ring that holds an N–CH3.",
+   "fi": "Pyridiinirengas liittyy pyrrolidiinirenkaaseen, jossa on N–CH3."
+  }
+ },
+ {
+  "id": "vanillin",
+  "category": [
+   "food"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Vanillin",
+   "fi": "Vanilliini"
+  },
+  "formula": "C8H8O3",
+  "smiles": "COc1cc(C=O)ccc1O",
+  "clue": {
+   "en": "Benzene ring with an aldehyde, an OH and a methoxy (O–CH3) group.",
+   "fi": "Bentseenirenkaassa aldehydi, OH ja metoksiryhmä (O–CH3)."
+  },
+  "iupac": {
+   "en": "4-hydroxy-3-methoxybenzaldehyde",
+   "fi": "4-hydroksi-3-metoksibentsaldehydi"
+  }
+ },
+ {
+  "id": "glucose",
+  "category": [
+   "food"
+  ],
+  "difficulty": 3,
+  "name": {
+   "en": "Glucose (pyranose form)",
+   "fi": "Glukoosi (pyranoosimuoto)"
+  },
+  "formula": "C6H12O6",
+  "smiles": "OCC1OC(O)C(O)C(O)C1O",
+  "clue": {
+   "en": "Six-membered ring with one O in the ring and OH on every other carbon.",
+   "fi": "Kuusijäseninen rengas, jossa yksi O renkaassa ja OH jokaisessa muussa hiilessä."
+  }
+ },
+ {
+  "id": "citric_acid",
+  "category": [
+   "food"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Citric acid",
+   "fi": "Sitruunahappo"
+  },
+  "formula": "C6H8O7",
+  "smiles": "OC(=O)CC(O)(CC(=O)O)C(=O)O",
+  "clue": {
+   "en": "Three carboxylic acid groups and one OH on the central carbon.",
+   "fi": "Kolme karboksyylihapporyhmää ja yksi OH keskimmäisessä hiilessä."
+  }
+ },
+ {
+  "id": "menthol",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Menthol",
+   "fi": "Mentoli"
+  },
+  "formula": "C10H20O",
+  "smiles": "CC(C)C1CCC(C)CC1O",
+  "clue": {
+   "en": "Cyclohexane ring with an OH, a methyl and an isopropyl group.",
+   "fi": "Sykloheksaanirengas, jossa OH, metyyli- ja isopropyyliryhmä."
+  }
+ },
+ {
+  "id": "phenol",
+  "category": [
+   "basic"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Phenol",
+   "fi": "Fenoli"
+  },
+  "formula": "C6H6O",
+  "smiles": "Oc1ccccc1",
+  "clue": {
+   "en": "Benzene ring with a single OH directly on it.",
+   "fi": "Bentseenirengas, jossa yksi OH suoraan renkaassa."
+  }
+ }
+]

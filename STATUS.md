@@ -12,7 +12,7 @@ Update after every task. Keep short.
 | T04 | skeletal SVG renderer | done |
 | T05 | smiles2mol tool | done |
 | T06 | molecules batch A (basic) | done |
-| T07 | molecules batch B (everyday/medicine) | todo |
+| T07 | molecules batch B (everyday/medicine) | done |
 | T08 | molecules batch C (controlled/complex) | todo |
 | T09 | generator geometry | todo |
 | T10 | naming engine EN/FI | todo |
@@ -46,6 +46,8 @@ Status values: `todo | doing | done | blocked`.
 - T05: `tools/smiles2mol.py` (rdkit 2026.09 present), `tools/roster/_test.json`, `tools/README.md`, `test/tools.test.mjs` (skips w/o rdkit). Output loads via `Chem.data.molecules.push`. Nitro verified neutral. Morphine SMILES from spec fails layout rule 6 with the 3 attempts (T08 may need `atoms`/`bonds` hand-layout escape hatch).
 
 - T06: `tools/roster/a.json` -> `src/data/molecules-a.js` (21 mols, all validate, rendered OK). Trivial fix in smiles2mol.py: amine SMARTS now requires a C neighbour (ammonia has no groups). `name` keeps roster parentheses only for isobutane/ethene/ethyne/acetamide/acetaldehyde; acetone/acetic acid/ethyl acetate use plain name + `iupac`.
+
+- T07: `tools/roster/b.json` -> `src/data/molecules-b.js` (10 mols, all validate). Formula strings in roster are Hill order (no formulaDisplay). iupac only for the 5 specified. No rasteriser, so visual check relied on layout validation.
 
 ## Known gaps
 (none yet)
