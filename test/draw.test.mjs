@@ -4,7 +4,7 @@ import { loadChem } from './helpers/load.mjs';
 import * as fx from './fixtures/mols.mjs';
 
 const Chem = loadChem();
-const svg = (m, o) => Chem.draw.svg(fx.clone(m), o);
+const svg = (m, o) => Chem.draw.svg(fx.clone(m), Object.assign({ explicit: false }, o));
 const count = (s, re) => (s.match(re) || []).length;
 const plain = (s) => s.replace(/<title>.*?<\/title>/, '').replace(/<[^>]+>/g, '');
 const bonds = (s) => [...s.matchAll(/<g class="bond"[^>]*data-a="(\w+)" data-b="(\w+)" data-o="(\d)"[^>]*>(.*?)<\/g>/g)]
@@ -90,7 +90,7 @@ test('ethene symmetric double; co2 two doubles', () => {
 test('triple bond draws 3 lines', () => {
   const m = fx.clone(fx.ethene);
   m.bonds[0].o = 3;
-  const b = bonds(Chem.draw.svg(m));
+  const b = bonds(Chem.draw.svg(m, { explicit: false }));
   assert.equal(b[0].lines.length, 3);
 });
 
@@ -161,4 +161,9 @@ test('phosphoric acid: 3 H on O, none on P', () => {
   const s = svg(fx.phosphoricAcid, { explicit: true });
   assert.equal(count(s, /class="hatom"/g), 3);
   assert.equal(count(s, /data-p="0"/g), 0);
+});
+
+test('default is explicit atoms (all C and H drawn)', () => {
+  const s = Chem.draw.svg(fx.clone(fx.ethanol));
+  assert.equal(count(s, /class="hatom"/g), 6);
 });

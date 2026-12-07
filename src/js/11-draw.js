@@ -190,7 +190,7 @@
 
   D.svg = function (mol, opts) {
     var o = {
-      explicit: false, highlight: null, dim: false, scale: 40, padding: 0.9, stroke: 2,
+      explicit: true, highlight: null, dim: false, scale: 40, padding: 0.9, stroke: 2,
       style: 'skeletal', title: null, labelAtoms: false
     };
     Object.keys(opts || {}).forEach(function (k) { if (opts[k] !== undefined) o[k] = opts[k]; });
