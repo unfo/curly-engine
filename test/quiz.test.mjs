@@ -1,0 +1,145 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadChem } from './helpers/load.mjs';
+
+const Chem = loadChem();
+const Q = Chem.quiz;
+const J = (o) => JSON.parse(JSON.stringify(o));
+const TYPES = ['name_to_structure', 'structure_to_name', 'spot_group', 'match_product'];
+
+function checkQuestion(q, type) {
+  assert.equal(q.type, type);
+  assert.equal(q.topic, type);
+  const keys = q.options.map((o) => o.key);
+  assert.equal(new Set(keys).size, keys.length, 'unique option keys ' + keys);
+  assert.ok(q.answer.length >= 1);
+  q.answer.forEach((i) => assert.ok(Number.isInteger(i) && i >= 0 && i < q.options.length));
+  assert.equal(new Set(q.answer).size, q.answer.length);
+  if (q.multi) {
+    assert.ok(q.answer.length >= 2, 'multi has >= 2 correct');
+    assert.equal(q.options.length, 6);
+  } else {
+    assert.equal(q.answer.length, 1);
+    assert.ok(q.options.length >= 3 && q.options.length <= 4);
+  }
+  q.options.forEach((o) => assert.ok(o.labelEn && o.labelFi));
+  const sigs = q.options.filter((o) => o.kind === 'mol').map((o) => {
+    const mol = o.spec ? Chem.gen.build(o.spec).mol : Chem.mol.byId(o.molId);
+    return Q.signature(mol);
+  });
+  assert.equal(new Set(sigs).size, sigs.length, 'distinct structures');
+  assert.ok(q.explain && q.explain.key && q.explain.vars);
+  assert.ok(q.hint === null || q.hint.key);
+  for (const o of q.options) if (o.kind === 'name') assert.ok(typeof o.ref === 'string');
+}
+
+for (const type of TYPES) {
+  test('make ' + type + ': 200 seeded questions per level', () => {
+    for (const level of [1, 2, 3]) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const q = Q.make(type, Chem.util.mulberry32(seed * 7 + level), { level });
+        checkQuestion(q, type);
+      }
+    }
+  });
+  test('make ' + type + ': deterministic', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const a = J(Q.make(type, Chem.util.mulberry32(seed), { level: 2 }));
+      const b = J(Q.make(type, Chem.util.mulberry32(seed), { level: 2 }));
+      assert.deepEqual(a, b);
+    }
+  });
+}
+
+test('spot_group multi variant and highlight', () => {
+  let multi = 0, single = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const q = Q.make('spot_group', Chem.util.mulberry32(seed), { level: 3 });
+    if (q.multi) { multi++; assert.equal(q.prompt.multi, true); assert.equal(q.options.length, 6); }
+    else { single++; assert.ok(q.prompt.groupId && q.prompt.atoms.length); assert.equal(q.options[q.answer[0]].ref, q.prompt.groupId); }
+  }
+  assert.ok(multi > 0 && single > 0);
+  const m = Q.make('spot_group', Chem.util.mulberry32(3), { level: 2, multi: true });
+  assert.equal(m.multi, true);
+});
+
+test('nearSpecs: valid, unique, differ from the spec', () => {
+  const G = Chem.gen;
+  for (const s of J(G.allSpecs())) {
+    const near = Q.nearSpecs(s);
+    const keys = new Set(near.map((n) => G.key(n)));
+    assert.equal(keys.size, near.length);
+    assert.ok(!keys.has(G.key(s)));
+    near.forEach((n) => assert.ok(G.validate(n).ok));
+  }
+});
+
+test('level pools are non-trivial and nested in size', () => {
+  const [a, b, c] = [1, 2, 3].map((l) => Q.pool(l).length);
+  assert.ok(a >= 20 && a < b && b < c, [a, b, c].join());
+  assert.ok(Q.pool(1).every((s) => !s.group || s.group === 'alcohol'));
+  assert.ok(Q.pool(2).every((s) => s.group !== 'ester'));
+});
+
+test('check', () => {
+  const q = Q.make('name_to_structure', Chem.util.mulberry32(5), { level: 1 });
+  const a = q.answer[0], wrong = (a + 1) % q.options.length;
+  assert.deepEqual(J(Q.check(q, [a])), { correct: true, correctIdx: [a] });
+  assert.equal(Q.check(q, [wrong]).correct, false);
+  assert.equal(Q.check(q, []).correct, false);
+  assert.equal(Q.check(q, [a, wrong]).correct, false);
+  const m = Q.make('spot_group', Chem.util.mulberry32(9), { multi: true });
+  assert.equal(Q.check(m, m.answer.slice().reverse()).correct, true);
+  assert.equal(Q.check(m, m.answer.slice(1)).correct, false);
+  assert.equal(Q.check(m, [...m.answer, ...m.options.map((o, i) => i).filter((i) => !m.answer.includes(i))]).correct, false);
+});
+
+test('weights: monotonic in accuracy, unseen = 0.5', () => {
+  const w = J(Q.weights({ name_to_structure: { seen: 10, correct: 10 }, structure_to_name: { seen: 10, correct: 5 }, spot_group: { seen: 10, correct: 0 } }));
+  assert.ok(w.name_to_structure < w.structure_to_name && w.structure_to_name < w.spot_group);
+  assert.equal(w.match_product, 2);
+  assert.equal(w.name_to_structure, 1);
+  assert.equal(w.spot_group, 3);
+  assert.equal(Object.keys(w).length, Q.TOPICS.length);
+  assert.equal(Q.weights(undefined).spot_group, 2);
+});
+
+test('record accumulates in storage', () => {
+  const C = loadChem();
+  C.quiz.record('spot_group', true);
+  C.quiz.record('spot_group', false);
+  C.quiz.record('spot_group', true);
+  C.quiz.record('match_product', false);
+  const st = J(C.storage.get().stats);
+  assert.deepEqual(st.spot_group, { seen: 3, correct: 2 });
+  assert.deepEqual(st.match_product, { seen: 1, correct: 0 });
+});
+
+test('round: 10 questions, no duplicate prompts, >= 3 types, deterministic', () => {
+  for (let seed = 1; seed <= 150; seed++) {
+    for (const level of [1, 2, 3]) {
+      if (level > 1 && seed > 30) continue;
+      const r = Q.round(Chem.util.mulberry32(seed), { level, stats: {} });
+      assert.equal(r.length, 10);
+      assert.equal(new Set(r.map((q) => q.key)).size, 10);
+      assert.equal(new Set(r.map((q) => q.subject)).size, 10);
+      assert.equal(new Set(r.map((q) => q.id)).size, 10);
+      assert.ok(new Set(r.map((q) => q.type)).size >= 3, 'seed ' + seed);
+      r.forEach((q) => checkQuestion(q, q.type));
+    }
+  }
+  const a = J(Q.round(Chem.util.mulberry32(4), { level: 2, stats: {} }));
+  assert.deepEqual(a, J(Q.round(Chem.util.mulberry32(4), { level: 2, stats: {} })));
+});
+
+test('round: topic filter and weighting', () => {
+  const r = Q.round(Chem.util.mulberry32(2), { level: 1, topics: ['match_product'], stats: {} });
+  assert.ok(r.every((q) => q.type === 'match_product'));
+  assert.throws(() => Q.make('nope', Chem.util.mulberry32(1)));
+});
+
+test('engine has no dependence on the DOM', () => {
+  const C = loadChem();
+  C.__document.createElement = () => { throw new Error('dom used'); };
+  C.quiz.round(C.util.mulberry32(1), { stats: {} });
+});

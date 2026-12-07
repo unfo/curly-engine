@@ -20,7 +20,7 @@ Update after every task. Keep short.
 | T12 | Naming tab | todo |
 | T13 | Groups tab | todo |
 | T14 | Molecules tab | todo |
-| T15 | quiz engine | todo |
+| T15 | quiz engine | done |
 | T16 | quiz tab UI | todo |
 | T17 | Sandbox tab | todo |
 | T19 | molecules batch D (formula-puzzle set) | todo |
@@ -54,6 +54,8 @@ Status values: `todo | doing | done | blocked`.
 - T09: `Chem.gen` in 12-gen.js (`validate/normalize/build/allSpecs/key`), strings in `src/data/ui-gen.js`, `test/gen.test.mjs`. `build` throws on an invalid spec (normalize first). `allSpecs()` returns canonical specs (irrelevant fields = 1): the spec 04 validity rules give exactly 250, not >300, so the test asserts >200. Mol ids `gen:chain-4-ane-alcohol-2`, `gen:chain-4-ene-1`, `gen:chain-2-ane-ester-2` (ester last number = alkyl C). `Chem.mol.validate`: ids starting `gen:` allow `-` and empty name AND clue (name relaxed too, since naming T10 isn't there yet). Added extra error key `err.ring_yne`. Group roles: alcohol/amine `group`=[O]/[N]; aldehyde/ketone [C,O]. Naming lookup is lazy via `Chem.naming.name(spec)` -> `{en.full, fi.full}`.
 
 - T10: `Chem.naming` in 13-naming.js (`name/suffixFor/stemTable`; table block at top), strings in `src/data/ui-naming.js`, `test/naming.test.mjs`. Parts carry extra fields (`n`, `pos`, `sat`, `group`); `explain` keys: `naming.explain.<kind>` (saturation: `.ane/.ene/.yne`). Invalid spec -> `{ok:false,errors,en:null,fi:null}`. Trivial FI for ethylene is `null`. Valid spec count is 250 (spec said >300), see T09. `gen.build` mol.name now real names.
+
+- T15: `Chem.quiz` in 14-quiz.js, strings `src/data/ui-quiz.js`, `test/quiz.test.mjs`. Only the 4 ticket topics have builders (`Chem.quiz.builders[type]`; T20/T22 register more; `Chem.quiz.types()` lists registered; `TOPICS`/`weights` cover all 7). Question has extra `key` (prompt id) and `subject`; round ids are `q-1..q-10`. Prompt kinds: name_to_structure `{kind:'name',labelEn,labelFi}`; structure_to_name `{kind:'mol',spec}`; spot_group `{kind:'group',spec|molId,groupId,atoms}` (multi: `{molId,multi:true}`); match_product `{kind:'product',molId,labelEn,labelFi}` (name shown, options kind `mol`) or `{kind:'mol',molId}` (options kind `product`). Explain/hint vars are language-neutral ids (`group`, `suffix:{en,fi}`, `molId`, `groups`); UI resolves `{name}/{look}/{clue}/{group}`. Signature uses element/degree/bond-orders plus neighbour shapes (radius 1). Level pools: L1 alkane/cycloalkane/alcohol(pos 1), L2 + ene/yne/ketone/acid/amine/aldehyde (n<=6, default positions), L3 all 250. match_product answers limited to difficulty <= level. `round` guarantees >= 3 distinct types in the first slots.
 
 ## Known gaps
 (none yet)
