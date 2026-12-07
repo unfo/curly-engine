@@ -24,7 +24,7 @@ Update after every task. Keep short.
 | T16 | quiz tab UI | done |
 | T17 | Sandbox tab | done |
 | T19 | molecules batch D (formula-puzzle set) | done |
-| T20 | formula quiz types + Basics count card | todo |
+| T20 | formula quiz types + Basics count card | done |
 | T21 | molecules batch E (extra covalent) | done |
 | T22 | salt/mineral deck + name→formula quiz | todo |
 | T18 | integration, QA, polish, PR (run last) | todo |
@@ -79,3 +79,5 @@ Status values: `todo | doing | done | blocked`.
 (none yet)
 
 - T21: `tools/roster/e.json` -> `src/data/molecules-e.js` (9 mols, all validate; 50 total), `test/molecules-e.test.mjs`. Naphthalene uses roster `groups: []` override (tool's SMARTS would tag it aromatic; spec says empty).
+
+- T20: `14b-quiz-formula.js` (builders `structure_to_formula`, `name_formula_pair`; `Chem.quiz.countsText`), `data/ui-quiz-formula.js`, `data/ui-basics-count.js`. Options use Hill-order formula strings for all choices (avoids `CH3OH` vs `CH4O` giveaway); `formulaDisplay` appears only in the explanation vars. Options: kind `formula`/`pair` with `formula`, UI renders via `formulaHtml`. `q.view` ('ball' default, from `opts.view`); quiz UI has ball/skeletal buttons on start screen and in-question (`[data-view]`), persisted via `Chem.storage.patch({view})`. Pools: level 1 <= 8 heavy atoms, level 2 <= 15, level 3 <= 25 (library only). Basics section 8 = 8th `<details>`.

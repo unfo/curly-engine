@@ -143,3 +143,49 @@ test('engine has no dependence on the DOM', () => {
   C.__document.createElement = () => { throw new Error('dom used'); };
   C.quiz.round(C.util.mulberry32(1), { stats: {} });
 });
+
+const FTYPES = ['structure_to_formula', 'name_formula_pair'];
+const ckey = (m) => { const c = Chem.mol.counts(m); return Object.keys(c).sort().map((k) => k + c[k]).join(''); };
+
+for (const type of FTYPES) {
+  test('formula type ' + type + ': 200 seeded questions per level', () => {
+    for (const level of [1, 2, 3]) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const q = Q.make(type, Chem.util.mulberry32(seed * 11 + level), { level });
+        assert.equal(q.type, type);
+        assert.equal(q.options.length, 4);
+        assert.equal(new Set(q.options.map((o) => o.key)).size, 4, 'unique keys');
+        assert.equal(q.answer.length, 1);
+        assert.ok(q.answer[0] >= 0 && q.answer[0] < 4);
+        assert.equal(q.view, 'ball');
+        const m = Chem.mol.byId(q.prompt.molId);
+        if (level === 1) assert.ok(m.atoms.length <= 8, 'level 1 heavy atoms');
+        assert.ok(m.atoms.length <= 25);
+        const correct = q.options[q.answer[0]];
+        assert.equal(correct.formula, Chem.mol.formula(m));
+        if (type === 'structure_to_formula') {
+          const keys = q.options.map((o) => o.ref);
+          assert.equal(new Set(keys).size, 4, 'distinct element-count multisets');
+          assert.equal(correct.ref, ckey(m));
+          assert.equal(q.hint.vars.carbons, Chem.mol.counts(m).C || 0);
+        } else {
+          assert.equal(correct.nameEn, m.name.en);
+          const mixed = q.options.filter((o, i) => i !== q.answer[0] && (o.nameEn === m.name.en || o.formula === correct.formula)).length;
+          if (level === 1) assert.ok(mixed <= 1, 'level 1 mixed <= 1');
+          else assert.ok(mixed >= 1, 'levels 2-3 have a mixed pair');
+        }
+        assert.equal(Q.make(type, Chem.util.mulberry32(5), { level, view: 'skeletal' }).view, 'skeletal');
+      }
+    }
+  });
+}
+
+test('countsText order', () => {
+  assert.equal(Q.countsText({ O: 1, H: 6, C: 2 }), 'C 2 · H 6 · O 1');
+});
+
+test('default round can include formula types', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 40; seed++) Q.round(Chem.util.mulberry32(seed), { level: 2, stats: {} }).forEach((q) => seen.add(q.type));
+  FTYPES.forEach((t) => assert.ok(seen.has(t), t));
+});

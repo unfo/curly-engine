@@ -10,6 +10,7 @@
   // i18n-keys: basics.s1.title, basics.s1.body, basics.s2.title, basics.s2.body, basics.s3.title, basics.s3.body
   // i18n-keys: basics.s4.title, basics.s4.body, basics.s5.title, basics.s5.body, basics.s6.title, basics.s6.body
   // i18n-keys: basics.s7.title, basics.s7.body, basics.ph.lemon, basics.ph.vinegar, basics.ph.water, basics.ph.soda, basics.ph.ammonia
+  // i18n-keys: basics.s8.title, basics.s8.body, basics.s8.pick, basics.s8.count, basics.s8.formula, basics.s8.ball, basics.s8.skeletal
   // i18n-keys: basics.s6.f_mol, basics.s6.f_struct, basics.s6.f_skel
 
   function md(tag, key) { var el = h(tag); el.innerHTML = Chem.markup(Chem.t(key)); return el; }
@@ -105,6 +106,26 @@
     return wrap;
   }
 
+  function sec8() {
+    var ids = ['methanol', 'carbon_dioxide', 'ethanol', 'acetic_acid', 'phosphoric_acid'];
+    var wrap = h('div'), view = h('div', { class: 'basics-count' }), cur = ids[0], style = 'ball';
+    function draw() {
+      var m = Chem.mol.byId(cur), c = Chem.mol.counts(m);
+      var line = Chem.quiz.countsText(c);
+      view.innerHTML = Chem.draw.svg(m, { style: style }) + (style === 'ball' ? Chem.draw.legend(m) : '') +
+        '<p class="basics-countline"><strong>' + Chem.util.esc(Chem.t('basics.s8.count')) + ':</strong> ' + Chem.util.esc(line) + '</p>' +
+        '<p class="basics-formulaline"><strong>' + Chem.util.esc(Chem.t('basics.s8.formula')) + ':</strong> ' + Chem.mol.formulaHtml(Chem.mol.formulaDisplay(m)) + '</p>';
+      tg.textContent = Chem.t(style === 'ball' ? 'basics.s8.skeletal' : 'basics.s8.ball');
+    }
+    var sel = h('select', { 'aria-label': Chem.t('basics.s8.pick'), onchange: function () { cur = sel.value; draw(); } },
+      ids.map(function (id) { return h('option', { value: id }, Chem.pick(Chem.mol.byId(id).name)); }));
+    var tg = h('button', { type: 'button', class: 'basics-toggle', onclick: function () { style = style === 'ball' ? 'skeletal' : 'ball'; draw(); } });
+    wrap.appendChild(h('div', null, sel, ' ', tg));
+    wrap.appendChild(view);
+    draw();
+    return wrap;
+  }
+
   function pairRow(ids) {
     var row = h('div', { class: 'basics-row' });
     ids.forEach(function (id) {
@@ -131,7 +152,7 @@
     root.appendChild(card('basics.s6.title', false, [md('p', 'basics.s6.body'), sec6()]));
     root.appendChild(card('basics.s7.title', false, [md('p', 'basics.s7.body'),
       pairRow(['ethanol', 'dimethyl_ether']), pairRow(['butane', 'isobutane'])]));
-    // T20-INSERT: section 8 "Count atoms -> formula" card is added here by T20.
+    root.appendChild(card('basics.s8.title', false, [md('p', 'basics.s8.body'), sec8()]));
     root.appendChild(h('p', { class: 'note' }, Chem.t('common.no_3d_note')));
     c.appendChild(root);
   }

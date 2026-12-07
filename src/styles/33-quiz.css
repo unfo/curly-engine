@@ -28,3 +28,5 @@
 .quiz-review { list-style: none; padding: 0; }
 .quiz-review li { border-bottom: 1px solid var(--line); padding: 8px 0; }
 .quiz-review .mol { max-width: 140px; }
+.quiz-legend { margin: .4em 0; }
+.quiz .quiz-viewbtn[aria-pressed=true] { border-color: var(--accent); font-weight: 600; }

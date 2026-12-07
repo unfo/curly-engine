@@ -14,7 +14,7 @@ for (const lang of ['en-US', 'fi-FI']) {
     const { window, errors } = await open(lang);
     const p = panel(window);
     assert.ok(!p.textContent.includes('⟦'));
-    assert.equal(p.querySelectorAll('details').length, 7);
+    assert.equal(p.querySelectorAll('details').length, 8);
     assert.equal(p.querySelectorAll('details[open]').length, 1);
     assert.ok(p.querySelectorAll('svg.mol').length >= 8);
     assert.deepEqual(errors, []);
@@ -50,4 +50,16 @@ test('language switch re-renders', async () => {
   assert.notEqual(panel(window).textContent, before);
   assert.ok(!panel(window).textContent.includes('⟦'));
   assert.deepEqual(errors, []);
+});
+
+test('count atoms card: methanol line and view toggle', async () => {
+  const { window } = await open('en-US');
+  const p = panel(window);
+  const card = p.querySelectorAll('details')[7];
+  assert.equal(card.querySelector('.basics-countline').textContent, 'Atoms: C 1 · H 4 · O 1');
+  assert.ok(card.querySelector('.legend'));
+  const before = card.querySelector('svg.mol').outerHTML;
+  card.querySelector('.basics-toggle').click();
+  assert.notEqual(card.querySelector('svg.mol').outerHTML, before);
+  assert.ok(!card.querySelector('.legend'));
 });

@@ -117,3 +117,33 @@ test('reset needs two clicks', async () => {
   p.querySelector('.quiz-reset').click();
   assert.equal(stats(), null);
 });
+
+for (const lang of ['en-US', 'fi-FI']) {
+  test(`formula types answer, legend, view toggle in ${lang}`, async () => {
+    const { window, errors } = await open(lang, 9);
+    const p = panel(window);
+    p.querySelectorAll('[data-topic] input, input[data-topic]').forEach((cb) => {
+      if (!['structure_to_formula', 'name_formula_pair'].includes(cb.dataset.topic)) { cb.checked = false; cb.dispatchEvent(new window.Event('change')); }
+    });
+    p.querySelector('.quiz-startbtn').click();
+    const typesSeen = new Set();
+    for (let n = 0; n < 10; n++) {
+      assert.ok(p.querySelector('.quiz-legend .chip'), 'ball legend');
+      if (n === 0) {
+        const before = p.querySelector('.quiz-prompt svg.mol').outerHTML;
+        p.querySelector('[data-view=skeletal]').click();
+        assert.notEqual(p.querySelector('.quiz-prompt svg.mol').outerHTML, before);
+        assert.ok(!p.querySelector('.quiz-legend'));
+        p.querySelector('[data-view=ball]').click();
+        assert.ok(p.querySelector('.quiz-legend'));
+      }
+      typesSeen.add(window.Chem.quiz.types && p.querySelector('.quiz-q').textContent);
+      p.querySelector('.quiz-opt').click();
+      assert.ok(p.querySelector('.quiz-feedback').textContent.length > 10);
+      assert.ok(!p.textContent.includes('⟦'));
+      p.querySelector('.quiz-next').click();
+    }
+    assert.ok(typesSeen.size >= 2, 'both formula types asked');
+    assert.deepEqual(errors, []);
+  });
+}

@@ -6,10 +6,14 @@
   // i18n-keys: quiz.hint.suffix, quiz.hint.group, quiz.hint.look
   // i18n-keys: quiz.topic.name_to_structure, quiz.topic.structure_to_name, quiz.topic.spot_group, quiz.topic.match_product
   // i18n-keys: quiz.topic.structure_to_formula, quiz.topic.name_formula_pair, quiz.topic.name_to_formula
+  // i18n-keys: quiz.prompt.structure_to_formula, quiz.prompt.name_formula_pair, quiz.explain.counts, quiz.explain.pair
+  // i18n-keys: quiz.hint.carbons, quiz.view, quiz.view.ball, quiz.view.skeletal, quiz.legend
   var COUNT = 10;
+  var FTYPES = ['structure_to_formula', 'name_formula_pair'];
   // State lives here (not in render) so a language switch or tab revisit re-renders in place.
   var S = { screen: 'start', level: 1, topics: null, round: [], idx: 0, sel: [], done: false, hint: false,
-    streak: 0, results: [], resetArm: false, root: null };
+    streak: 0, results: [], resetArm: false, root: null, view: null };
+  function curView() { if (!S.view) { try { S.view = Chem.storage.get().view; } catch (e) { /* default */ } if (S.view !== 'skeletal') S.view = 'ball'; } return S.view; }
 
   function has(key) { return !!Chem.data.ui[key]; }
   function label(o) { return Chem.pick({ en: o.labelEn, fi: o.labelFi }); }
@@ -42,6 +46,9 @@
     vars.look = gid && Chem.data.groups[gid] ? Chem.pick(Chem.data.groups[gid].look) : '';
     vars.clue = mol && mol.clue ? Chem.pick(mol.clue) : '';
     vars.suffix = v.suffix ? Chem.pick(v.suffix) : '';
+    vars.counts = v.counts ? Q.countsText(v.counts) : '';
+    vars.formula = v.formulaDisplay || v.formula || '';
+    vars.carbons = v.carbons != null ? v.carbons : '';
     vars.groups = (v.groups || []).map(termName).join(', ');
     return Chem.t(spec.key, vars);
   }
@@ -65,6 +72,7 @@
       var d = h('div', { class: 'quiz-svg' });
       d.innerHTML = svgOf(mol, { scale: 40, highlight: hl, style: q.view });
       el.appendChild(d);
+      if (q.view === 'ball') el.appendChild(h('div', { class: 'quiz-legend', 'aria-label': Chem.t('quiz.legend') })).innerHTML = Chem.draw.legend(mol);
     } else if (p.labelEn && !t) el.appendChild(h('p', { class: 'quiz-name' }, label(p)));
     else if (p.labelEn) el.appendChild(h('p', { class: 'quiz-name' }, h('strong', null, label(p))));
     return el;
@@ -80,6 +88,10 @@
       d.innerHTML = svgOf(mol, { style: q.view });
       b.appendChild(d);
       b.setAttribute('aria-label', String(i + 1));
+    } else if (o.formula) {
+      var tx = h('span', { class: 'quiz-text' });
+      tx.innerHTML = (o.nameEn ? Chem.util.esc(Chem.pick({ en: o.nameEn, fi: o.nameFi })) + ' — ' : '') + Chem.mol.formulaHtml(o.formula);
+      b.appendChild(tx);
     } else b.appendChild(h('span', { class: 'quiz-text' }, label(o)));
     b.appendChild(h('span', { class: 'quiz-key', 'aria-hidden': 'true' }, String(i + 1)));
     if (S.done) {
@@ -155,7 +167,7 @@
   function start() {
     var on = types().filter(topicOn);
     if (!on.length) return;
-    S.round = Q.round(Q.rng, { level: S.level, topics: on, count: COUNT });
+    S.round = Q.round(Q.rng, { level: S.level, topics: on, count: COUNT, view: curView() });
     S.idx = 0; S.sel = []; S.done = false; S.hint = false; S.streak = 0; S.results = []; S.screen = 'q';
     redraw();
   }
@@ -178,6 +190,21 @@
   var keyBound = false;
 
   // ---- screens ---------------------------------------------------------------
+  function setView(v) {
+    S.view = v;
+    try { Chem.storage.patch({ view: v }); } catch (e) { /* best effort */ }
+    S.round.forEach(function (q) { if (FTYPES.indexOf(q.type) >= 0) q.view = v; });
+    redraw();
+  }
+  function viewPicker(where) {
+    var box = h('div', { class: 'quiz-opts quiz-view', role: 'group', 'aria-label': Chem.t('quiz.view'), dataset: { where: where } });
+    ['ball', 'skeletal'].forEach(function (v) {
+      box.appendChild(h('button', { type: 'button', class: 'quiz-btn quiz-viewbtn', dataset: { view: v },
+        'aria-pressed': curView() === v ? 'true' : 'false', onclick: function () { setView(v); } }, Chem.t('quiz.view.' + v)));
+    });
+    return box;
+  }
+
   function startScreen(root) {
     var st = Chem.storage.get();
     root.appendChild(h('h2', null, Chem.t('quiz.title')));
@@ -200,6 +227,7 @@
           } }), Chem.t('quiz.topic.' + t)));
     });
     root.appendChild(tp);
+    root.appendChild(viewPicker('start'));
     root.appendChild(h('div', { class: 'quiz-start' },
       h('button', { type: 'button', class: 'quiz-btn quiz-primary quiz-startbtn', disabled: !types().some(topicOn), onclick: start },
         Chem.t('quiz.start'))));
@@ -228,12 +256,13 @@
       h('span', { class: 'quiz-progress' }, Chem.t('quiz.progress', { n: S.idx + 1, total: S.round.length })),
       h('span', { class: 'quiz-streak' }, Chem.t('quiz.streak', { n: S.streak }))));
     root.appendChild(promptEl(q));
+    if (FTYPES.indexOf(q.type) >= 0 && !S.done) root.appendChild(viewPicker('question'));
     if (q.multi && !S.done) root.appendChild(h('p', { class: 'quiz-hint' }, Chem.t('quiz.multi_hint')));
     var grid = h('div', { class: 'quiz-grid', role: 'group' });
     q.options.forEach(function (o, i) { grid.appendChild(optionEl(q, o, i)); });
     root.appendChild(grid);
     if (!S.done) {
-      if (q.hint && q.hint.vars && (q.hint.vars.group || q.hint.key === 'quiz.hint.look')) {
+      if (q.hint && q.hint.vars && (q.hint.vars.group || q.hint.key === 'quiz.hint.look' || q.hint.key === 'quiz.hint.carbons')) {
         if (S.hint) root.appendChild(h('p', { class: 'quiz-hint' }, resolve(q, q.hint)));
         else root.appendChild(h('button', { type: 'button', class: 'quiz-btn quiz-hintbtn', onclick: function () { S.hint = true; redraw(); } },
           Chem.t('quiz.hint_btn')));

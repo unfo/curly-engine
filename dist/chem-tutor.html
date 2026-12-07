@@ -206,6 +206,8 @@ details[open] > summary { margin-bottom: .5em; }
 .quiz-review { list-style: none; padding: 0; }
 .quiz-review li { border-bottom: 1px solid var(--line); padding: 8px 0; }
 .quiz-review .mol { max-width: 140px; }
+.quiz-legend { margin: .4em 0; }
+.quiz .quiz-viewbtn[aria-pressed=true] { border-color: var(--accent); font-weight: 600; }
 
 /* ---- src/styles/34-sandbox.css ---- */
 .sandbox { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 1.2rem; align-items: start; }
@@ -1759,6 +1761,130 @@ Chem.naming = (function () {
       out.push(q);
     });
     return out;
+  };
+})(Chem.quiz);
+
+/* ---- src/js/14b-quiz-formula.js ---- */
+/* Chem.quiz formula types: structure_to_formula, name_formula_pair. See spec/06-quiz.md. */
+(function (Q) {
+  var U = Chem.util;
+  var EL = ['C', 'H', 'N', 'O', 'S', 'P', 'Cl'];
+  var SWAPS = [['O', 'N'], ['N', 'O'], ['C', 'O'], ['O', 'C']];
+
+  function ri(rng, n) { return Math.floor(rng() * n); }
+  function pick(arr, rng) { return arr[ri(rng, arr.length)]; }
+
+  function clean(c) {
+    var o = {};
+    Object.keys(c).forEach(function (k) { if (c[k] > 0) o[k] = c[k]; });
+    return o;
+  }
+  // Element-count multiset key, e.g. "C2H6O1".
+  function ckey(c) {
+    return Object.keys(c).filter(function (k) { return c[k] > 0; }).sort().map(function (k) { return k + c[k]; }).join('');
+  }
+  // Hill-order formula string (C, H, rest alphabetical; no carbon: alphabetical).
+  function hill(c) {
+    var keys = Object.keys(c).filter(function (k) { return c[k] > 0; }), hasC = !!c.C;
+    var rest = keys.filter(function (k) { return !(hasC && (k === 'C' || k === 'H')); }).sort();
+    var order = hasC ? ['C'].concat(c.H ? ['H'] : [], rest) : rest;
+    return order.map(function (k) { return k + (c[k] > 1 ? c[k] : ''); }).join('');
+  }
+  // "C 2 · H 6 · O 1" in conventional order.
+  Q.countsText = function (c) {
+    var f = hill(c), order = [];
+    (f.match(/Cl|[A-Z]/g) || []).forEach(function (e) { if (order.indexOf(e) < 0) order.push(e); });
+    return order.map(function (e) { return e + ' ' + c[e]; }).join(' · ');
+  };
+
+  function variants(c) {
+    var out = [];
+    function add(m) { m = clean(m); if (m.C || m.H) out.push(m); }
+    EL.forEach(function (el) {
+      if (!c[el]) return;
+      [1, -1].forEach(function (d) { var m = JSON.parse(JSON.stringify(c)); m[el] += d; add(m); });
+    });
+    SWAPS.forEach(function (s) {
+      if (!c[s[0]]) return;
+      var m = JSON.parse(JSON.stringify(c));
+      m[s[0]] -= 1; m[s[1]] = (m[s[1]] || 0) + 1; add(m);
+    });
+    return out;
+  }
+
+  function pool(level) {
+    var max = level === 1 ? 8 : level === 2 ? 15 : 25;
+    return Chem.data.molecules.filter(function (m) { return m.atoms.length <= max; });
+  }
+
+  // Distinct-count distractor formulas (as count objects): two variants + one other molecule, then fill.
+  function formulaDistractors(m, c, level, rng) {
+    var seen = {}, out = [];
+    seen[ckey(c)] = 1;
+    function take(cc) { var k = ckey(cc); if (!seen[k] && out.length < 3) { seen[k] = 1; out.push(cc); } }
+    var vs = U.shuffle(variants(c), rng);
+    var others = U.shuffle(pool(3).filter(function (x) { return x.id !== m.id; }), rng).map(Chem.mol.counts);
+    vs.slice(0, 2).forEach(take);
+    others.slice(0, 6).forEach(take);
+    vs.slice(2).concat(others).forEach(take);
+    return out;
+  }
+
+  function asBase(type, rng, m, opts) {
+    var q = { id: 'q-' + Math.floor(rng() * 1e9).toString(36), type: type, topic: type, key: type + ':' + m.id, subject: m.id };
+    q.view = opts.view === 'skeletal' ? 'skeletal' : 'ball';
+    q.prompt = { kind: 'mol', molId: m.id };
+    return q;
+  }
+  function finish(q, options, rng) {
+    var order = U.shuffle(options.map(function (o, i) { return i; }), rng);
+    q.options = order.map(function (i) { return options[i]; });
+    q.answer = [order.indexOf(0)];
+    q.multi = false;
+    return q;
+  }
+  function explainVars(m, c) {
+    return { molId: m.id, counts: c, formula: hill(c), formulaDisplay: Chem.mol.formulaDisplay(m) };
+  }
+
+  Q.builders.structure_to_formula = function (rng, opts) {
+    var level = U.clamp(opts.level || 1, 1, 3), m = pick(pool(level), rng), c = Chem.mol.counts(m);
+    var all = [c].concat(formulaDistractors(m, c, level, rng));
+    var q = asBase('structure_to_formula', rng, m, opts);
+    q = finish(q, all.map(function (cc) {
+      var f = hill(cc);
+      return { kind: 'formula', ref: ckey(cc), key: ckey(cc), formula: f, labelEn: f, labelFi: f };
+    }), rng);
+    q.explain = { key: 'quiz.explain.counts', vars: explainVars(m, c) };
+    q.hint = { key: 'quiz.hint.carbons', vars: { carbons: c.C || 0 } };
+    return q;
+  };
+
+  Q.builders.name_formula_pair = function (rng, opts) {
+    var level = U.clamp(opts.level || 1, 1, 3), m = pick(pool(level), rng), c = Chem.mol.counts(m);
+    var seen = {}, out = [];
+    function pairOpt(nm, cc) {
+      var f = hill(cc), k = nm.en + '|' + ckey(cc);
+      return { kind: 'pair', ref: k, key: k, formula: f, nameEn: nm.en, nameFi: nm.fi,
+        labelEn: nm.en + ' — ' + f, labelFi: nm.fi + ' — ' + f };
+    }
+    function add(o) { if (o && !seen[o.key] && out.length < 3) { seen[o.key] = 1; out.push(o); return true; } return false; }
+    var ans = pairOpt(m.name, c);
+    seen[ans.key] = 1;
+    var others = U.shuffle(pool(3).filter(function (x) { return x.id !== m.id && x.name.en !== m.name.en; }), rng);
+    var mixedN = level === 1 ? ri(rng, 2) : 1 + ri(rng, 2); // level 1: at most 1; levels 2-3: at least 1
+    var vs = U.shuffle(variants(c), rng), i, mixed = 0;
+    for (i = 0; mixed < mixedN && i < 6; i++) {
+      var o = (i % 2 === 0 && vs[i >> 1]) ? pairOpt(m.name, vs[i >> 1]) : pairOpt(others[i].name, c);
+      if (add(o)) mixed++;
+    }
+    var diffCounts = others.filter(function (x) { return ckey(Chem.mol.counts(x)) !== ckey(c); });
+    diffCounts.concat(others).forEach(function (x) { add(pairOpt(x.name, Chem.mol.counts(x))); });
+    var q = asBase('name_formula_pair', rng, m, opts);
+    q = finish(q, [ans].concat(out), rng);
+    q.explain = { key: 'quiz.explain.pair', vars: explainVars(m, c) };
+    q.hint = null;
+    return q;
   };
 })(Chem.quiz);
 
@@ -3737,6 +3863,19 @@ Chem.data.molecules.push({
   A('common.none', 'None', 'Ei mitään');
 })(Chem.data.ui);
 
+/* ---- src/data/ui-basics-count.js ---- */
+(function (ui) {
+  function A(key, en, fi) { ui[key] = { en: en, fi: fi }; }
+  A('basics.s8.title', '8. Count atoms → formula', '8. Laske atomit → kaava');
+  A('basics.s8.body', 'Count every atom, hidden hydrogens included, then write the formula. Switch views to see the hidden H.',
+    'Laske jokainen atomi, myös piilotetut vedyt, ja kirjoita kaava. Vaihda näkymää, niin näet piilotetut vedyt.');
+  A('basics.s8.pick', 'Molecule', 'Molekyyli');
+  A('basics.s8.count', 'Atoms', 'Atomit');
+  A('basics.s8.formula', 'Formula', 'Kaava');
+  A('basics.s8.ball', 'Ball view', 'Pallonäkymä');
+  A('basics.s8.skeletal', 'Skeletal view', 'Viivakaava');
+})(Chem.data.ui);
+
 /* ---- src/data/ui-basics.js ---- */
 (function (ui) {
   function A(key, en, fi) { ui[key] = { en: en, fi: fi }; }
@@ -3909,6 +4048,20 @@ Chem.data.molecules.push({
   A('naming.explain.connector', 'connector: joins the name parts', 'yhdistin: liittää nimen osat yhteen');
 })(Chem.data.ui);
 
+/* ---- src/data/ui-quiz-formula.js ---- */
+(function (ui) {
+  function A(key, en, fi) { ui[key] = { en: en, fi: fi }; }
+  A('quiz.prompt.structure_to_formula', 'Which molecular formula fits this structure?', 'Mikä molekyylikaava sopii tähän rakenteeseen?');
+  A('quiz.prompt.name_formula_pair', 'Which name and formula both fit this structure?', 'Mikä nimi ja kaava sopivat molemmat tähän rakenteeseen?');
+  A('quiz.explain.counts', 'Count the atoms: {counts}. So the formula is {formula}.', 'Laske atomit: {counts}. Kaava on siis {formula}.');
+  A('quiz.explain.pair', '{clue} Atoms: {counts}, so the formula is {formula}.', '{clue} Atomit: {counts}, joten kaava on {formula}.');
+  A('quiz.hint.carbons', 'This molecule has {carbons} carbon atoms.', 'Tässä molekyylissä on {carbons} hiiliatomia.');
+  A('quiz.view', 'View', 'Näkymä');
+  A('quiz.view.ball', 'Ball view', 'Pallonäkymä');
+  A('quiz.view.skeletal', 'Skeletal view', 'Viivakaava');
+  A('quiz.legend', 'Colours: one colour per element', 'Värit: yksi väri per alkuaine');
+})(Chem.data.ui);
+
 /* ---- src/data/ui-quiz-tab.js ---- */
 (function (ui) {
   function A(key, en, fi) { ui[key] = { en: en, fi: fi }; }
@@ -4030,6 +4183,7 @@ Chem.data.molecules.push({
   // i18n-keys: basics.s1.title, basics.s1.body, basics.s2.title, basics.s2.body, basics.s3.title, basics.s3.body
   // i18n-keys: basics.s4.title, basics.s4.body, basics.s5.title, basics.s5.body, basics.s6.title, basics.s6.body
   // i18n-keys: basics.s7.title, basics.s7.body, basics.ph.lemon, basics.ph.vinegar, basics.ph.water, basics.ph.soda, basics.ph.ammonia
+  // i18n-keys: basics.s8.title, basics.s8.body, basics.s8.pick, basics.s8.count, basics.s8.formula, basics.s8.ball, basics.s8.skeletal
   // i18n-keys: basics.s6.f_mol, basics.s6.f_struct, basics.s6.f_skel
 
   function md(tag, key) { var el = h(tag); el.innerHTML = Chem.markup(Chem.t(key)); return el; }
@@ -4125,6 +4279,26 @@ Chem.data.molecules.push({
     return wrap;
   }
 
+  function sec8() {
+    var ids = ['methanol', 'carbon_dioxide', 'ethanol', 'acetic_acid', 'phosphoric_acid'];
+    var wrap = h('div'), view = h('div', { class: 'basics-count' }), cur = ids[0], style = 'ball';
+    function draw() {
+      var m = Chem.mol.byId(cur), c = Chem.mol.counts(m);
+      var line = Chem.quiz.countsText(c);
+      view.innerHTML = Chem.draw.svg(m, { style: style }) + (style === 'ball' ? Chem.draw.legend(m) : '') +
+        '<p class="basics-countline"><strong>' + Chem.util.esc(Chem.t('basics.s8.count')) + ':</strong> ' + Chem.util.esc(line) + '</p>' +
+        '<p class="basics-formulaline"><strong>' + Chem.util.esc(Chem.t('basics.s8.formula')) + ':</strong> ' + Chem.mol.formulaHtml(Chem.mol.formulaDisplay(m)) + '</p>';
+      tg.textContent = Chem.t(style === 'ball' ? 'basics.s8.skeletal' : 'basics.s8.ball');
+    }
+    var sel = h('select', { 'aria-label': Chem.t('basics.s8.pick'), onchange: function () { cur = sel.value; draw(); } },
+      ids.map(function (id) { return h('option', { value: id }, Chem.pick(Chem.mol.byId(id).name)); }));
+    var tg = h('button', { type: 'button', class: 'basics-toggle', onclick: function () { style = style === 'ball' ? 'skeletal' : 'ball'; draw(); } });
+    wrap.appendChild(h('div', null, sel, ' ', tg));
+    wrap.appendChild(view);
+    draw();
+    return wrap;
+  }
+
   function pairRow(ids) {
     var row = h('div', { class: 'basics-row' });
     ids.forEach(function (id) {
@@ -4151,7 +4325,7 @@ Chem.data.molecules.push({
     root.appendChild(card('basics.s6.title', false, [md('p', 'basics.s6.body'), sec6()]));
     root.appendChild(card('basics.s7.title', false, [md('p', 'basics.s7.body'),
       pairRow(['ethanol', 'dimethyl_ether']), pairRow(['butane', 'isobutane'])]));
-    // T20-INSERT: section 8 "Count atoms -> formula" card is added here by T20.
+    root.appendChild(card('basics.s8.title', false, [md('p', 'basics.s8.body'), sec8()]));
     root.appendChild(h('p', { class: 'note' }, Chem.t('common.no_3d_note')));
     c.appendChild(root);
   }
@@ -4800,10 +4974,14 @@ Chem.data.molecules.push({
   // i18n-keys: quiz.hint.suffix, quiz.hint.group, quiz.hint.look
   // i18n-keys: quiz.topic.name_to_structure, quiz.topic.structure_to_name, quiz.topic.spot_group, quiz.topic.match_product
   // i18n-keys: quiz.topic.structure_to_formula, quiz.topic.name_formula_pair, quiz.topic.name_to_formula
+  // i18n-keys: quiz.prompt.structure_to_formula, quiz.prompt.name_formula_pair, quiz.explain.counts, quiz.explain.pair
+  // i18n-keys: quiz.hint.carbons, quiz.view, quiz.view.ball, quiz.view.skeletal, quiz.legend
   var COUNT = 10;
+  var FTYPES = ['structure_to_formula', 'name_formula_pair'];
   // State lives here (not in render) so a language switch or tab revisit re-renders in place.
   var S = { screen: 'start', level: 1, topics: null, round: [], idx: 0, sel: [], done: false, hint: false,
-    streak: 0, results: [], resetArm: false, root: null };
+    streak: 0, results: [], resetArm: false, root: null, view: null };
+  function curView() { if (!S.view) { try { S.view = Chem.storage.get().view; } catch (e) { /* default */ } if (S.view !== 'skeletal') S.view = 'ball'; } return S.view; }
 
   function has(key) { return !!Chem.data.ui[key]; }
   function label(o) { return Chem.pick({ en: o.labelEn, fi: o.labelFi }); }
@@ -4836,6 +5014,9 @@ Chem.data.molecules.push({
     vars.look = gid && Chem.data.groups[gid] ? Chem.pick(Chem.data.groups[gid].look) : '';
     vars.clue = mol && mol.clue ? Chem.pick(mol.clue) : '';
     vars.suffix = v.suffix ? Chem.pick(v.suffix) : '';
+    vars.counts = v.counts ? Q.countsText(v.counts) : '';
+    vars.formula = v.formulaDisplay || v.formula || '';
+    vars.carbons = v.carbons != null ? v.carbons : '';
     vars.groups = (v.groups || []).map(termName).join(', ');
     return Chem.t(spec.key, vars);
   }
@@ -4859,6 +5040,7 @@ Chem.data.molecules.push({
       var d = h('div', { class: 'quiz-svg' });
       d.innerHTML = svgOf(mol, { scale: 40, highlight: hl, style: q.view });
       el.appendChild(d);
+      if (q.view === 'ball') el.appendChild(h('div', { class: 'quiz-legend', 'aria-label': Chem.t('quiz.legend') })).innerHTML = Chem.draw.legend(mol);
     } else if (p.labelEn && !t) el.appendChild(h('p', { class: 'quiz-name' }, label(p)));
     else if (p.labelEn) el.appendChild(h('p', { class: 'quiz-name' }, h('strong', null, label(p))));
     return el;
@@ -4874,6 +5056,10 @@ Chem.data.molecules.push({
       d.innerHTML = svgOf(mol, { style: q.view });
       b.appendChild(d);
       b.setAttribute('aria-label', String(i + 1));
+    } else if (o.formula) {
+      var tx = h('span', { class: 'quiz-text' });
+      tx.innerHTML = (o.nameEn ? Chem.util.esc(Chem.pick({ en: o.nameEn, fi: o.nameFi })) + ' — ' : '') + Chem.mol.formulaHtml(o.formula);
+      b.appendChild(tx);
     } else b.appendChild(h('span', { class: 'quiz-text' }, label(o)));
     b.appendChild(h('span', { class: 'quiz-key', 'aria-hidden': 'true' }, String(i + 1)));
     if (S.done) {
@@ -4949,7 +5135,7 @@ Chem.data.molecules.push({
   function start() {
     var on = types().filter(topicOn);
     if (!on.length) return;
-    S.round = Q.round(Q.rng, { level: S.level, topics: on, count: COUNT });
+    S.round = Q.round(Q.rng, { level: S.level, topics: on, count: COUNT, view: curView() });
     S.idx = 0; S.sel = []; S.done = false; S.hint = false; S.streak = 0; S.results = []; S.screen = 'q';
     redraw();
   }
@@ -4972,6 +5158,21 @@ Chem.data.molecules.push({
   var keyBound = false;
 
   // ---- screens ---------------------------------------------------------------
+  function setView(v) {
+    S.view = v;
+    try { Chem.storage.patch({ view: v }); } catch (e) { /* best effort */ }
+    S.round.forEach(function (q) { if (FTYPES.indexOf(q.type) >= 0) q.view = v; });
+    redraw();
+  }
+  function viewPicker(where) {
+    var box = h('div', { class: 'quiz-opts quiz-view', role: 'group', 'aria-label': Chem.t('quiz.view'), dataset: { where: where } });
+    ['ball', 'skeletal'].forEach(function (v) {
+      box.appendChild(h('button', { type: 'button', class: 'quiz-btn quiz-viewbtn', dataset: { view: v },
+        'aria-pressed': curView() === v ? 'true' : 'false', onclick: function () { setView(v); } }, Chem.t('quiz.view.' + v)));
+    });
+    return box;
+  }
+
   function startScreen(root) {
     var st = Chem.storage.get();
     root.appendChild(h('h2', null, Chem.t('quiz.title')));
@@ -4994,6 +5195,7 @@ Chem.data.molecules.push({
           } }), Chem.t('quiz.topic.' + t)));
     });
     root.appendChild(tp);
+    root.appendChild(viewPicker('start'));
     root.appendChild(h('div', { class: 'quiz-start' },
       h('button', { type: 'button', class: 'quiz-btn quiz-primary quiz-startbtn', disabled: !types().some(topicOn), onclick: start },
         Chem.t('quiz.start'))));
@@ -5022,12 +5224,13 @@ Chem.data.molecules.push({
       h('span', { class: 'quiz-progress' }, Chem.t('quiz.progress', { n: S.idx + 1, total: S.round.length })),
       h('span', { class: 'quiz-streak' }, Chem.t('quiz.streak', { n: S.streak }))));
     root.appendChild(promptEl(q));
+    if (FTYPES.indexOf(q.type) >= 0 && !S.done) root.appendChild(viewPicker('question'));
     if (q.multi && !S.done) root.appendChild(h('p', { class: 'quiz-hint' }, Chem.t('quiz.multi_hint')));
     var grid = h('div', { class: 'quiz-grid', role: 'group' });
     q.options.forEach(function (o, i) { grid.appendChild(optionEl(q, o, i)); });
     root.appendChild(grid);
     if (!S.done) {
-      if (q.hint && q.hint.vars && (q.hint.vars.group || q.hint.key === 'quiz.hint.look')) {
+      if (q.hint && q.hint.vars && (q.hint.vars.group || q.hint.key === 'quiz.hint.look' || q.hint.key === 'quiz.hint.carbons')) {
         if (S.hint) root.appendChild(h('p', { class: 'quiz-hint' }, resolve(q, q.hint)));
         else root.appendChild(h('button', { type: 'button', class: 'quiz-btn quiz-hintbtn', onclick: function () { S.hint = true; redraw(); } },
           Chem.t('quiz.hint_btn')));
