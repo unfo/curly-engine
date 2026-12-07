@@ -9,7 +9,7 @@ Update after every task. Keep short.
 | T01 | i18n, terms, markup, storage | done |
 | T02 | glossary data + base UI strings | done |
 | T03 | mol model, validator, groups data | done |
-| T04 | skeletal SVG renderer | todo |
+| T04 | skeletal SVG renderer | done |
 | T05 | smiles2mol tool | todo |
 | T06 | molecules batch A (basic) | todo |
 | T07 | molecules batch B (everyday/medicine) | todo |
@@ -40,6 +40,8 @@ Status values: `todo | doing | done | blocked`.
 - T02: `src/data/terms.js` (68 terms, wiki titles only for covalent_bond), `src/data/ui-app.js` (app/tab/common keys), `test/data-terms.test.mjs`; smoke test checks fi/en tab labels differ.
 
 - T03: `Chem.mol` (10-mol.js), `Chem.data.groups` (12 ids; `prefix` only on alcohol/phenol/ether/aromatic), fixtures in `test/fixtures/mols.mjs` (named exports + `all`, `clone`). `validate` returns `{ok, errors}`; `rings` = shortest cycle per bond, deduped. vm-realm objects need JSON round-trip before `deepEqual` in tests.
+
+- T04: `Chem.draw.svg/legend` in 11-draw.js, 11b-draw-hydrogens.js (`_placeHydrogens`), 11c-draw-ball.js (`_ballAtoms`, `legend`); CSS in 20-structures.css; `tools/render-svg.mjs <id|fixture> [--explicit] [--ball] [--highlight=id]`. Trivial fix: `tools/files.mjs` number regex now `^\d+` so `11b-`/`11c-` files load. Highlight blobs are `<g class="hl" opacity=".28">`; `dim` wraps non-highlighted parts in `<g class="dimmed" opacity=".35">`. No rasteriser (rsvg missing; CSS vars) so visual check skipped.
 
 ## Known gaps
 (none yet)

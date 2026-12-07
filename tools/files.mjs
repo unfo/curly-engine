@@ -11,7 +11,7 @@ function list(dir, test) {
 }
 
 function num(f) {
-  const m = /^(\d+)-/.exec(path.basename(f));
+  const m = /^(\d+)/.exec(path.basename(f));
   return m ? parseInt(m[1], 10) : -1;
 }
 
