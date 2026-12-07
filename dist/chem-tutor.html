@@ -158,6 +158,186 @@ var Chem = {
   U.clamp = function (x, lo, hi) { return Math.min(hi, Math.max(lo, x)); };
 })(Chem.util);
 
+/* ---- src/js/01-i18n.js ---- */
+(function (I18N) {
+  var current = null;
+  var listeners = [];
+  var warned = {};
+
+  function detect() {
+    var stored = null;
+    try { stored = Chem.storage.get().lang; } catch (e) { stored = null; }
+    if (stored === 'en' || stored === 'fi') return stored;
+    var nav = (typeof navigator !== 'undefined' && navigator && navigator.language) || '';
+    return String(nav).toLowerCase().indexOf('fi') === 0 ? 'fi' : 'en';
+  }
+
+  I18N.lang = function () {
+    if (!current) current = detect();
+    return current;
+  };
+
+  I18N.setLang = function (l) {
+    if (l !== 'en' && l !== 'fi') return;
+    current = l;
+    try { Chem.storage.patch({ lang: l }); } catch (e) { /* ignore */ }
+    if (typeof document !== 'undefined' && document && document.documentElement) {
+      document.documentElement.lang = l;
+    }
+    listeners.slice().forEach(function (fn) { fn(l); });
+  };
+
+  I18N.onChange = function (fn) { listeners.push(fn); };
+
+  Chem.t = function (key, vars) {
+    var e = Chem.data.ui[key];
+    var lang = I18N.lang();
+    var s = e && (e[lang] != null ? e[lang] : e.en);
+    if (s == null) {
+      if (!warned[key]) { warned[key] = true; console.warn('i18n: missing key ' + key); }
+      return '⟦' + key + '⟧';
+    }
+    if (vars) {
+      s = String(s).replace(/\{(\w+)\}/g, function (m, k) {
+        return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
+      });
+    }
+    return s;
+  };
+
+  Chem.pick = function (obj) {
+    if (!obj) return '';
+    var v = obj[I18N.lang()];
+    return v != null ? v : obj.en;
+  };
+})(Chem.i18n);
+
+/* ---- src/js/02-terms.js ---- */
+(function (T) {
+  var warned = {};
+
+  function term(id) {
+    var d = Chem.data.terms[id];
+    if (!d) {
+      if (!warned[id]) { warned[id] = true; console.warn('terms: unknown term ' + id); }
+      return null;
+    }
+    return d;
+  }
+
+  function other(lang) { return lang === 'fi' ? 'en' : 'fi'; }
+
+  T.label = function (id, opts) {
+    var d = term(id);
+    if (!d) return '⟦' + id + '⟧';
+    var pair = !opts || opts.pair !== false;
+    var lang = Chem.i18n.lang();
+    var main = d[lang] != null ? d[lang] : d.en;
+    return pair ? main + ' (' + d[other(lang)] + ')' : main;
+  };
+
+  T.url = function (id) {
+    var d = term(id);
+    if (!d) return '';
+    var lang = Chem.i18n.lang();
+    var title = lang === 'fi' ? d.wikiFi : d.wikiEn;
+    var base = 'https://' + lang + '.wikipedia.org/wiki/';
+    if (title) return base + encodeURIComponent(title.replace(/ /g, '_'));
+    var name = d[lang] != null ? d[lang] : d.en;
+    return base + 'Special:Search?search=' + encodeURIComponent(name) + '&go=Go';
+  };
+
+  T.html = function (id, opts) {
+    var d = term(id);
+    if (!d) return '⟦' + Chem.util.esc(id) + '⟧';
+    var esc = Chem.util.esc;
+    var lang = Chem.i18n.lang();
+    var main = d[lang] != null ? d[lang] : d.en;
+    var pair = !opts || opts.pair !== false;
+    var out = '<span class="term" data-term="' + esc(id) + '"><span class="term-main">' + esc(main) + '</span>';
+    if (pair) out += ' <span class="term-alt">(' + esc(d[other(lang)]) + ')</span>';
+    out += ' <a class="wiki" href="' + esc(T.url(id)) + '" target="_blank" rel="noopener noreferrer" aria-label="Wikipedia: ' +
+      esc(main) + '" title="Wikipedia">↗</a></span>';
+    return out;
+  };
+
+  Chem.markup = function (str) {
+    var out = '';
+    var re = /\{\{t:([\w.-]+)(?:\|(nopair|plain))?\}\}|\*\*([^*]+)\*\*|`([^`]+)`/g;
+    var last = 0, m;
+    str = String(str);
+    while ((m = re.exec(str))) {
+      out += Chem.util.esc(str.slice(last, m.index));
+      if (m[1]) {
+        if (m[2] === 'plain') out += Chem.util.esc(T.label(m[1], { pair: false }));
+        else out += T.html(m[1], { pair: m[2] !== 'nopair' });
+      } else if (m[3] != null) out += '<strong>' + Chem.util.esc(m[3]) + '</strong>';
+      else out += '<code>' + Chem.util.esc(m[4]) + '</code>';
+      last = re.lastIndex;
+    }
+    return out + Chem.util.esc(str.slice(last));
+  };
+})(Chem.terms = Chem.terms || {});
+
+/* ---- src/js/03-storage.js ---- */
+(function (S) {
+  var KEY = 'chemtutor.v1';
+  var memory = null;
+
+  function defaults() { return { stats: {}, bestStreak: 0, rounds: 0 }; }
+
+  function ls() {
+    try { return (typeof localStorage !== 'undefined' && localStorage) || null; } catch (e) { return null; }
+  }
+
+  function read() {
+    var store = ls();
+    if (store) {
+      try {
+        var raw = store.getItem(KEY);
+        if (raw != null) {
+          var o = JSON.parse(raw);
+          if (o && typeof o === 'object' && !Array.isArray(o)) {
+            var d = defaults();
+            Object.keys(o).forEach(function (k) { d[k] = o[k]; });
+            if (!d.stats || typeof d.stats !== 'object') d.stats = {};
+            return d;
+          }
+        } else if (!memory) return defaults();
+      } catch (e) { /* fall through */ }
+    }
+    if (!memory) memory = defaults();
+    return JSON.parse(JSON.stringify(memory));
+  }
+
+  function write(obj) {
+    memory = JSON.parse(JSON.stringify(obj));
+    var store = ls();
+    if (!store) return;
+    try { store.setItem(KEY, JSON.stringify(obj)); } catch (e) { /* in-memory only */ }
+  }
+
+  S.get = function () { return read(); };
+
+  S.patch = function (partial) {
+    var cur = read();
+    Object.keys(partial || {}).forEach(function (k) {
+      if (k === 'stats' && partial.stats && typeof partial.stats === 'object') {
+        Object.keys(partial.stats).forEach(function (t) { cur.stats[t] = partial.stats[t]; });
+      } else cur[k] = partial[k];
+    });
+    write(cur);
+    return cur;
+  };
+
+  S.reset = function () {
+    memory = null;
+    var store = ls();
+    if (store) { try { store.removeItem(KEY); } catch (e) { /* ignore */ } }
+    return defaults();
+  };
+})(Chem.storage);
+
 /* ---- src/js/28-app.js ---- */
 (function () {
   var h = Chem.util.h;

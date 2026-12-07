@@ -6,7 +6,7 @@ Update after every task. Keep short.
 | id | title | status |
 |---|---|---|
 | T00 | scaffold, build, test harness, app shell | done |
-| T01 | i18n, terms, markup, storage | todo |
+| T01 | i18n, terms, markup, storage | done |
 | T02 | glossary data + base UI strings | todo |
 | T03 | mol model, validator, groups data | todo |
 | T04 | skeletal SVG renderer | todo |
@@ -35,6 +35,7 @@ Status values: `todo | doing | done | blocked`.
 - T00: `npm test` uses `node --test test/*.test.mjs` (Node 22 treats a bare `test/` dir as a module path). `package.json` has `"type":"module"`.
 - T00: before i18n exists, app shell falls back to key text (`tab.x` -> `x`, title `Chem Tutor`). Placeholder tabs use `labelKey:'tab.<id>'`; T01/T02 must define `tab.*` and `app.title`.
 - T00: `tools/files.mjs` exports `sourceFiles()`; `tools/build.mjs` exports `build()`; `test/helpers/load.mjs` exposes `loadChem()` (core is `var Chem`).
+- T01: `loadChem(opts)` now accepts `{language, localStorage}` and exposes `Chem.__store`/`Chem.__document` (test-only). Coverage scan ignores keys followed by `+` (dynamic, e.g. `'tab.' + id`); declare dynamic keys via `// i18n-keys: a.b, c.d`. `Chem.terms` is created in 02-terms.js.
 
 ## Known gaps
 (none yet)
