@@ -15,5 +15,11 @@ for (const [id, g] of Object.entries(Chem.data.groups)) {
   if (!Chem.data.terms[g.term]) fail(`group ${id}: term '${g.term}' not in Chem.data.terms`);
   if (Chem.data.molecules.length && !Chem.mol.byId(g.example)) fail(`group ${id}: example '${g.example}' not in library`);
 }
+const deckIds = new Set();
+for (const d of Chem.data.saltDeck || []) {
+  if (deckIds.has(d.id)) fail(`${d.id}: duplicate deck id`);
+  deckIds.add(d.id);
+  for (const e of Chem.mol.deckErrors(d)) fail(e);
+}
 console.log(`${Chem.data.molecules.length} molecules, ${bad} problem(s)`);
 process.exit(bad ? 1 : 0);

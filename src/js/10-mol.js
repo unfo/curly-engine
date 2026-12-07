@@ -46,6 +46,15 @@
   M.formula = function (mol) { return hill(M.counts(mol)); };
   M.formulaDisplay = function (mol) { return mol.formulaDisplay || mol.formula; };
   M.formulaHtml = function (str) { return String(str).replace(/(\d+)/g, '<sub>$1</sub>'); };
+  // Ion markup: {sym,charge} or a string like 'HCO3-' / 'SO4^2-'; digits in sym become subscripts.
+  M.ionHtml = function (ion) {
+    var sym, ch;
+    if (typeof ion === 'string') {
+      var m = /^(.*?)(?:\^(\d*))?([+-])$/.exec(ion);
+      sym = m ? m[1] : ion; ch = m ? (m[2] || '') + m[3] : '';
+    } else { sym = ion.sym; ch = ion.charge || ''; }
+    return M.formulaHtml(sym) + (ch ? '<sup>' + ch.replace('-', '\u2212') + '</sup>' : '');
+  };
 
   // Parse a formula string such as "(CH3)2CO" into element counts; null if malformed.
   function parseFormula(str) {

@@ -78,3 +78,29 @@ test('group chip highlights group', async () => {
   p.querySelector('[data-group=alcohol]').click();
   assert.ok(p.querySelector('.mol-svg .hl[data-group=alcohol]'));
 });
+
+for (const lang of ['en-US', 'fi-FI']) {
+  test(`salt deck section renders in ${lang}`, async () => {
+    const { window, errors } = await open(lang);
+    const p = panel(window);
+    const d = p.querySelector('details.deck');
+    assert.ok(d);
+    assert.equal(d.querySelectorAll('.deck-item').length, 10);
+    assert.ok(d.querySelector('[data-deck=table_salt] .deck-formula').textContent === 'NaCl');
+    assert.ok(d.querySelector('[data-deck=quartz] .deck-ions').textContent.length > 5);
+    assert.ok(!p.textContent.includes('⟦'));
+    assert.deepEqual(errors, []);
+  });
+}
+
+test('search finds NaCl by ruokasuola and table salt', async () => {
+  const { window } = await open('en-US');
+  const p = panel(window);
+  for (const s of ['ruokasuola', 'table salt']) {
+    type(window, p, s);
+    const items = [...p.querySelectorAll('.deck-item')].map((x) => x.dataset.deck);
+    assert.deepEqual(items, ['table_salt'], s);
+  }
+  type(window, p, 'zzzz');
+  assert.equal(p.querySelectorAll('.deck-item').length, 0);
+});

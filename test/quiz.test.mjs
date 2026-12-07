@@ -189,3 +189,52 @@ test('default round can include formula types', () => {
   for (let seed = 1; seed <= 40; seed++) Q.round(Chem.util.mulberry32(seed), { level: 2, stats: {} }).forEach((q) => seen.add(q.type));
   FTYPES.forEach((t) => assert.ok(seen.has(t), t));
 });
+
+test('name_to_formula: 200 seeded generations per level', () => {
+  const deckNames = new Set(Chem.data.saltDeck.map((d) => d.name.en));
+  const deckFormulas = new Set(Chem.data.saltDeck.map((d) => d.formula));
+  for (const level of [1, 2, 3]) {
+    let deckSeen = 0;
+    const rng = Chem.util.mulberry32(100 + level);
+    for (let i = 0; i < 200; i++) {
+      const q = Q.make('name_to_formula', rng, { level });
+      checkQuestion(q, 'name_to_formula');
+      assert.equal(q.options.length, 4);
+      const ans = q.options[q.answer[0]];
+      const isDeck = q.prompt.kind === 'name' ? deckNames.has(q.prompt.labelEn) : deckFormulas.has(q.prompt.formula);
+      if (q.prompt.kind === 'name') {
+        assert.equal(ans.kind, 'formula');
+        const m = Chem.data.molecules.find((x) => x.name.en === q.prompt.labelEn);
+        if (m) assert.equal(ans.formula, Chem.mol.formula(m));
+      } else assert.equal(ans.kind, 'name');
+      if (isDeck) deckSeen++;
+      if (level === 1) {
+        assert.ok(!isDeck, 'level 1 has no deck entries');
+        q.options.forEach((o) => assert.ok(!deckNames.has(o.labelEn) && !deckFormulas.has(o.formula)));
+        if (q.prompt.kind === 'name') {
+          const m = Chem.data.molecules.find((x) => x.name.en === q.prompt.labelEn);
+          assert.ok(m.atoms.length <= 5);
+        }
+      }
+    }
+    if (level === 3) assert.ok(deckSeen > 0, 'level 3 includes deck entries');
+    else assert.equal(deckSeen, 0);
+  }
+});
+
+test('name_to_formula explanation for deck entries lists ions', () => {
+  const rng = Chem.util.mulberry32(9);
+  let found = false;
+  for (let i = 0; i < 200 && !found; i++) {
+    const q = Q.make('name_to_formula', rng, { level: 3 });
+    if (q.explain.key.startsWith('quiz.explain.') && q.explain.vars.ions) { found = true; assert.match(q.explain.vars.ions, /⁺|⁻/); }
+  }
+  assert.ok(found);
+});
+
+test('default round can include name_to_formula', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 40; seed++) Q.round(Chem.util.mulberry32(seed), { level: 3, stats: {} }).forEach((q) => seen.add(q.type));
+  assert.ok(seen.has('name_to_formula'));
+  assert.ok(Q.types().includes('name_to_formula'));
+});

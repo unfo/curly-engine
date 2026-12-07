@@ -8,6 +8,7 @@
   // i18n-keys: quiz.topic.structure_to_formula, quiz.topic.name_formula_pair, quiz.topic.name_to_formula
   // i18n-keys: quiz.prompt.structure_to_formula, quiz.prompt.name_formula_pair, quiz.explain.counts, quiz.explain.pair
   // i18n-keys: quiz.hint.carbons, quiz.view, quiz.view.ball, quiz.view.skeletal, quiz.legend
+  // i18n-keys: quiz.prompt.name_to_formula, quiz.prompt.formula_to_name, quiz.explain.ions, quiz.explain.network
   var COUNT = 10;
   var FTYPES = ['structure_to_formula', 'name_formula_pair'];
   // State lives here (not in render) so a language switch or tab revisit re-renders in place.
@@ -46,6 +47,7 @@
     vars.look = gid && Chem.data.groups[gid] ? Chem.pick(Chem.data.groups[gid].look) : '';
     vars.clue = mol && mol.clue ? Chem.pick(mol.clue) : '';
     vars.suffix = v.suffix ? Chem.pick(v.suffix) : '';
+    vars.ions = v.ions || '';
     vars.counts = v.counts ? Q.countsText(v.counts) : '';
     vars.formula = v.formulaDisplay || v.formula || '';
     vars.carbons = v.carbons != null ? v.carbons : '';
@@ -54,7 +56,8 @@
   }
   function promptText(q) {
     var p = q.prompt, key = 'quiz.prompt.' + q.type;
-    if (q.type === 'spot_group' && p.multi) key += '_multi';
+    if (q.type === 'name_to_formula' && p.kind === 'formula') key = 'quiz.prompt.formula_to_name';
+    else if (q.type === 'spot_group' && p.multi) key += '_multi';
     else if (q.type === 'match_product') key = p.kind === 'mol' ? 'quiz.prompt.match_struct' : 'quiz.prompt.match_name';
     if (!has(key)) return '';
     return Chem.t(key, { name: p.labelEn ? label(p) : '' });
@@ -73,6 +76,8 @@
       d.innerHTML = svgOf(mol, { scale: 40, highlight: hl, style: q.view });
       el.appendChild(d);
       if (q.view === 'ball') el.appendChild(h('div', { class: 'quiz-legend', 'aria-label': Chem.t('quiz.legend') })).innerHTML = Chem.draw.legend(mol);
+    } else if (p.kind === 'formula') {
+      el.appendChild(h('p', { class: 'quiz-name quiz-formula' })).innerHTML = '<strong>' + Chem.mol.formulaHtml(p.formula) + '</strong>';
     } else if (p.labelEn && !t) el.appendChild(h('p', { class: 'quiz-name' }, label(p)));
     else if (p.labelEn) el.appendChild(h('p', { class: 'quiz-name' }, h('strong', null, label(p))));
     return el;
@@ -302,6 +307,7 @@
       bad.forEach(function (r) {
         var q = r.q, li = h('li', null, h('p', null, promptText(q)));
         var m = molOf(q.prompt), d;
+        if (q.prompt.kind === 'formula') li.appendChild(h('p', null, q.prompt.formula));
         if (q.prompt.labelEn) li.appendChild(h('p', null, h('strong', null, label(q.prompt))));
         if (m) { d = h('div', { class: 'quiz-svg' }); d.innerHTML = svgOf(m, { scale: 30 }); li.appendChild(d); }
         li.appendChild(h('p', null, '✓ ' + Chem.t('quiz.correct_answer') + ': ' + q.answer.map(function (i) { return label(q.options[i]); }).join(', ')));

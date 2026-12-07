@@ -23,6 +23,22 @@
     return 'https://' + lang + '.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(Chem.pick(m.name)) + '&go=Go';
   }
 
+  function deckMatches(d, q) {
+    if (!q) return true;
+    return [d.name.en, d.name.fi, d.chem.en, d.chem.fi, d.formula].some(function (s) { return fold(s).indexOf(q) >= 0; });
+  }
+  function deckRow(d) {
+    var ions = d.network ? Chem.t('deck.network') : Chem.mol.ionsText(d);
+    var f = h('span', { class: 'deck-formula' });
+    f.innerHTML = Chem.mol.formulaHtml(d.formulaDisplay || d.formula);
+    var wiki = 'https://' + Chem.i18n.lang() + '.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(Chem.pick(d.chem)) + '&go=Go';
+    return h('li', { class: 'deck-item', dataset: { deck: d.id } },
+      h('strong', { class: 'deck-name' }, Chem.pick(d.name)), ' ', f,
+      h('div', { class: 'deck-ions' }, ions),
+      h('div', { class: 'deck-clue' }, Chem.pick(d.clue)),
+      h('a', { class: 'deck-wiki', href: wiki, target: '_blank', rel: 'noopener' }, Chem.pick(d.chem)));
+  }
+
   function render(c, params) {
     var root = h('div', { class: 'mols' });
     var all = sorted();
@@ -33,6 +49,9 @@
     var cats = h('div', { class: 'mols-cats', role: 'group' });
     var list = h('div', { class: 'mols-list' });
     var detail = h('div', { class: 'mol-detail' });
+    var deckList = h('ul', { class: 'deck-list' });
+    var deckBox = h('details', { class: 'deck' }, h('summary', null, Chem.t('deck.title')),
+      h('p', { class: 'deck-intro' }, Chem.t('deck.intro')), deckList);
 
     CATS.forEach(function (k) {
       cats.appendChild(h('button', { type: 'button', dataset: { cat: k }, 'aria-pressed': 'false',
@@ -53,7 +72,16 @@
           'aria-current': st.id === m.id ? 'true' : 'false',
           onclick: function () { select(m.id); } }, Chem.pick(m.name)));
       });
-      if (!n) list.appendChild(h('p', null, Chem.t('mol.empty')));
+      deckList.textContent = '';
+      var dn = 0;
+      (Chem.data.saltDeck || []).forEach(function (d) {
+        if (!deckMatches(d, q)) return;
+        dn++;
+        deckList.appendChild(deckRow(d));
+      });
+      deckBox.hidden = !dn;
+      if (q && dn) deckBox.open = true;
+      if (!n && !dn) list.appendChild(h('p', null, Chem.t('mol.empty')));
     }
 
     function select(id) {
@@ -129,7 +157,7 @@
     }
 
     search.addEventListener('input', function () { st.q = search.value; renderList(); });
-    var left = h('div', { class: 'mols-left' }, search, cats, list);
+    var left = h('div', { class: 'mols-left' }, search, cats, list, deckBox);
     root.appendChild(left);
     root.appendChild(detail);
     c.appendChild(root);

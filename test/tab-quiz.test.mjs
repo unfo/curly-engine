@@ -52,7 +52,7 @@ test('round completes with keyboard only', async () => {
 });
 
 test('multi question toggles and checks', async () => {
-  const { window } = await open('en-US', 11);
+  const { window } = await open('en-US', 14);
   const p = panel(window);
   p.querySelector('.quiz-startbtn').click();
   let found = false;
@@ -144,6 +144,30 @@ for (const lang of ['en-US', 'fi-FI']) {
       p.querySelector('.quiz-next').click();
     }
     assert.ok(typesSeen.size >= 2, 'both formula types asked');
+    assert.deepEqual(errors, []);
+  });
+}
+
+for (const lang of ['en-US', 'fi-FI']) {
+  test(`name_to_formula only round renders text-only in ${lang}`, async () => {
+    const { window, errors } = await open(lang, 5);
+    const p = panel(window);
+    p.querySelectorAll('input[data-topic]').forEach((cb) => {
+      cb.checked = cb.dataset.topic === 'name_to_formula';
+      cb.dispatchEvent(new window.Event('change'));
+    });
+    assert.ok(p.querySelector('tr[data-topic=name_to_formula]'), 'stats row');
+    p.querySelector('.quiz-startbtn').click();
+    for (let n = 0; n < 10; n++) {
+      assert.equal(p.querySelectorAll('.quiz-grid .quiz-opt').length, 4);
+      assert.equal(p.querySelectorAll('.quiz-prompt svg, .quiz-opt svg').length, 0, 'text only');
+      p.querySelector('.quiz-opt').click();
+      assert.ok(p.querySelector('.quiz-feedback'));
+      assert.ok(!p.textContent.includes('⟦'));
+      p.querySelector('.quiz-next').click();
+    }
+    assert.match(p.querySelector('.quiz-score').textContent, /\d+\/10/);
+    assert.ok(!p.textContent.includes('⟦'));
     assert.deepEqual(errors, []);
   });
 }

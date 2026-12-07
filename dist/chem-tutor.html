@@ -174,6 +174,10 @@ details[open] > summary { margin-bottom: .5em; }
 .mol-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: .5em 0; }
 .mol-formula { font-family: var(--mono); }
 .mol-note { margin: .5em 0; padding: 6px 10px; border-radius: var(--radius); background: var(--panel-2); color: var(--ink-2); font-size: .9em; }
+.deck { margin-top: 1rem; }
+.deck-list { list-style: none; padding: 0; margin: 0; }
+.deck-item { padding: .4rem 0; border-top: 1px solid #ddd; }
+.deck-ions, .deck-clue { font-size: .9em; }
 
 /* ---- src/styles/33-quiz.css ---- */
 .quiz { max-width: var(--maxw); }
@@ -523,6 +527,15 @@ var Chem = {
   M.formula = function (mol) { return hill(M.counts(mol)); };
   M.formulaDisplay = function (mol) { return mol.formulaDisplay || mol.formula; };
   M.formulaHtml = function (str) { return String(str).replace(/(\d+)/g, '<sub>$1</sub>'); };
+  // Ion markup: {sym,charge} or a string like 'HCO3-' / 'SO4^2-'; digits in sym become subscripts.
+  M.ionHtml = function (ion) {
+    var sym, ch;
+    if (typeof ion === 'string') {
+      var m = /^(.*?)(?:\^(\d*))?([+-])$/.exec(ion);
+      sym = m ? m[1] : ion; ch = m ? (m[2] || '') + m[3] : '';
+    } else { sym = ion.sym; ch = ion.charge || ''; }
+    return M.formulaHtml(sym) + (ch ? '<sup>' + ch.replace('-', '\u2212') + '</sup>' : '');
+  };
 
   // Parse a formula string such as "(CH3)2CO" into element counts; null if malformed.
   function parseFormula(str) {
@@ -694,6 +707,70 @@ var Chem = {
   M.groupsOf = function (mol) {
     var ids = (mol.groups || []).map(function (g) { return g.id; });
     return M.GROUP_ORDER.filter(function (id) { return ids.indexOf(id) >= 0; });
+  };
+})(Chem.mol);
+
+/* ---- src/js/10b-salts.js ---- */
+/* Salt/mineral deck helpers: ion text and data checks. See spec/02-data-schemas.md. */
+(function (M) {
+  var SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '+': '⁺', '-': '⁻' };
+  var SUB = '₀₁₂₃₄₅₆₇₈₉';
+
+  function charge(ion) {
+    var m = /^(\d*)([+-])$/.exec(ion.charge || '');
+    return m ? (m[2] === '+' ? 1 : -1) * (m[1] ? parseInt(m[1], 10) : 1) : NaN;
+  }
+  function subs(s) { return String(s).replace(/\d/g, function (d) { return SUB[+d]; }); }
+  function ionText(ion) {
+    return subs(ion.sym) + String(ion.charge || '').replace(/[0-9+-]/g, function (c) { return SUP[c]; });
+  }
+  // "Na⁺ + Cl⁻", "Mg²⁺ + 2 OH⁻"; network entries have no ions.
+  M.ionsText = function (entry) {
+    return (entry.ions || []).map(function (i) { return (i.n > 1 ? i.n + ' ' : '') + ionText(i); }).join(' + ');
+  };
+
+  // Element counts of a formula with optional brackets, e.g. "KAl(SO4)2"; null if malformed.
+  function parse(str) {
+    var pos = 0;
+    function num() { var m = /^\d+/.exec(str.slice(pos)); if (!m) return 1; pos += m[0].length; return parseInt(m[0], 10); }
+    function group() {
+      var c = {};
+      while (pos < str.length && str[pos] !== ')') {
+        var sub = {}, m;
+        if (str[pos] === '(') { pos++; sub = group(); if (str[pos] !== ')') throw new Error('paren'); pos++; }
+        else { m = /^[A-Z][a-z]?/.exec(str.slice(pos)); if (!m) throw new Error('el'); pos += m[0].length; sub[m[0]] = 1; }
+        var n = num();
+        Object.keys(sub).forEach(function (k) { c[k] = (c[k] || 0) + sub[k] * n; });
+      }
+      return c;
+    }
+    try { var r = group(); return pos === str.length ? r : null; } catch (e) { return null; }
+  }
+  M.parseGeneric = parse;
+
+  // Returns a list of problems for one deck entry (empty = ok).
+  M.deckErrors = function (e) {
+    var errs = [];
+    ['name', 'chem', 'clue'].forEach(function (k) {
+      ['en', 'fi'].forEach(function (l) { if (!e[k] || !e[k][l]) errs.push(e.id + ': missing ' + k + '.' + l); });
+    });
+    if (!e.formula || !e.formulaDisplay) errs.push(e.id + ': missing formula');
+    if (e.network) return errs;
+    var sum = {}, net = 0;
+    (e.ions || []).forEach(function (i) {
+      var c = parse(i.sym), z = charge(i);
+      if (!c || isNaN(z)) { errs.push(e.id + ': bad ion ' + i.sym + i.charge); return; }
+      net += z * i.n;
+      Object.keys(c).forEach(function (k) { sum[k] = (sum[k] || 0) + c[k] * i.n; });
+    });
+    var f = parse(e.formula || '');
+    if (!f) errs.push(e.id + ': bad formula');
+    else {
+      var ks = Object.keys(f).concat(Object.keys(sum));
+      if (ks.some(function (k) { return f[k] !== sum[k]; })) errs.push(e.id + ': formula counts differ from ions');
+    }
+    if (net !== 0) errs.push(e.id + ': net charge ' + net);
+    return errs;
   };
 })(Chem.mol);
 
@@ -1812,6 +1889,8 @@ Chem.naming = (function () {
     return out;
   }
 
+  Q.hillOf = hill; Q.variantsOf = variants; // shared with name_to_formula (14c)
+
   function pool(level) {
     var max = level === 1 ? 8 : level === 2 ? 15 : 25;
     return Chem.data.molecules.filter(function (m) { return m.atoms.length <= max; });
@@ -1884,6 +1963,85 @@ Chem.naming = (function () {
     q = finish(q, [ans].concat(out), rng);
     q.explain = { key: 'quiz.explain.pair', vars: explainVars(m, c) };
     q.hint = null;
+    return q;
+  };
+})(Chem.quiz);
+
+/* ---- src/js/14c-quiz-name-formula.js ---- */
+/* Chem.quiz name_to_formula (no structure; vocabulary drill). See spec/06-quiz.md. */
+(function (Q) {
+  var U = Chem.util;
+  var ELSWAP = { Na: 'K', K: 'Na', Ca: 'Mg', Mg: 'Ca', Cu: 'Fe', Fe: 'Cu', Cl: 'Br', Al: 'Ga', Si: 'C', S: 'O' };
+
+  function ri(rng, n) { return Math.floor(rng() * n); }
+  function pick(arr, rng) { return arr[ri(rng, arr.length)]; }
+
+  // Pool entry: {id, name, formula, mol|deck}. Molecule formulas are Hill order, deck formulas as written.
+  function fromMol(m) { return { id: m.id, name: m.name, formula: Chem.mol.formula(m), mol: m }; }
+  function fromDeck(d) { return { id: d.id, name: d.name, formula: d.formulaDisplay || d.formula, deck: d }; }
+  function covalent(level) {
+    var max = level === 1 ? 5 : 99;
+    return Chem.data.molecules.filter(function (m) { return m.atoms.length <= max; }).map(fromMol);
+  }
+  function deck() { return (Chem.data.saltDeck || []).map(fromDeck); }
+
+  // Near-miss formula strings for a molecule (count variants) or a deck entry (digit/element tweaks).
+  function nearMisses(p) {
+    var out = [];
+    if (p.mol) {
+      Q.variantsOf(Chem.mol.counts(p.mol)).forEach(function (c) { out.push(Q.hillOf(c)); });
+      return out;
+    }
+    var f = p.formula;
+    f.replace(/\d+/g, function (d, at) {
+      var n = parseInt(d, 10);
+      out.push(f.slice(0, at) + (n + 1) + f.slice(at + d.length));
+      if (n > 2) out.push(f.slice(0, at) + (n - 1) + f.slice(at + d.length));
+      else if (n === 2) out.push(f.slice(0, at) + f.slice(at + d.length));
+    });
+    f.replace(/[A-Z][a-z]?/g, function (el, at) {
+      if (ELSWAP[el]) out.push(f.slice(0, at) + ELSWAP[el] + f.slice(at + el.length));
+    });
+    return out;
+  }
+
+  Q.builders.name_to_formula = function (rng, opts) {
+    var level = U.clamp(opts.level || 1, 1, 3);
+    var cov = covalent(level), dk = deck();
+    var ans = (level === 3 && rng() < 0.4) ? pick(dk, rng) : pick(cov, rng);
+    var reverse = rng() < 0.5;
+    var peers = ans.deck ? dk.concat(level === 3 ? cov : []) : cov.concat(level === 3 ? dk : []);
+    var others = U.shuffle(peers.filter(function (p) { return p.id !== ans.id && p.formula !== ans.formula && p.name.en !== ans.name.en; }), rng);
+    var out = [], seen = {};
+    seen[reverse ? ans.name.en : ans.formula] = 1;
+    function add(o) { if (!seen[o.key] && out.length < 3) { seen[o.key] = 1; out.push(o); } }
+    function fOpt(f) { return { kind: 'formula', ref: f, key: f, formula: f, labelEn: f, labelFi: f }; }
+    function nOpt(p) { return { kind: 'name', ref: p.id, key: p.name.en, labelEn: p.name.en, labelFi: p.name.fi }; }
+
+    if (reverse) others.slice(0, 3).forEach(function (p) { add(nOpt(p)); });
+    else {
+      var near = U.shuffle(nearMisses(ans), rng).filter(function (f) { return f !== ans.formula; });
+      near.slice(0, 2).forEach(function (f) { add(fOpt(f)); });
+      others.forEach(function (p) { add(fOpt(p.formula)); });
+      near.forEach(function (f) { add(fOpt(f)); });
+    }
+    var first = reverse ? nOpt(ans) : fOpt(ans.formula);
+    var all = [first].concat(out);
+    var order = U.shuffle(all.map(function (o, i) { return i; }), rng);
+    var q = { id: 'q-' + Math.floor(rng() * 1e9).toString(36), type: 'name_to_formula', topic: 'name_to_formula',
+      key: 'name_to_formula:' + ans.id + (reverse ? ':r' : ''), subject: ans.id };
+    q.prompt = reverse ? { kind: 'formula', formula: ans.formula } : { kind: 'name', labelEn: ans.name.en, labelFi: ans.name.fi };
+    q.options = order.map(function (i) { return all[i]; });
+    q.answer = [order.indexOf(0)];
+    q.multi = false;
+    q.hint = null;
+    if (ans.deck) {
+      q.explain = { key: ans.deck.network ? 'quiz.explain.network' : 'quiz.explain.ions', vars: { nameEn: ans.name.en, nameFi: ans.name.fi, formula: ans.formula,
+        ions: ans.deck.network ? null : Chem.mol.ionsText(ans.deck), network: !!ans.deck.network } };
+    } else {
+      var c = Chem.mol.counts(ans.mol);
+      q.explain = { key: 'quiz.explain.counts', vars: { molId: ans.id, counts: c, formula: ans.formula } };
+    }
     return q;
   };
 })(Chem.quiz);
@@ -3618,6 +3776,58 @@ Chem.data.molecules.push({
   ];
 })();
 
+/* ---- src/data/saltdeck.js ---- */
+(function () {
+  function ion(sym, charge, n) { return { sym: sym, charge: charge, n: n }; }
+  function e(id, nameEn, nameFi, chemEn, chemFi, formula, ions, clueEn, clueFi, extra) {
+    var o = { id: id, name: { en: nameEn, fi: nameFi }, chem: { en: chemEn, fi: chemFi },
+      formula: formula, formulaDisplay: formula, clue: { en: clueEn, fi: clueFi } };
+    if (ions) o.ions = ions; else o.network = true;
+    return o;
+  }
+  Chem.data.saltDeck = [
+    e('table_salt', 'Table salt', 'Ruokasuola', 'sodium chloride', 'natriumkloridi', 'NaCl',
+      [ion('Na', '+', 1), ion('Cl', '-', 1)],
+      'One Na+ for every Cl-. Ions in a crystal, no separate molecules.',
+      'Yksi Na+ jokaista Cl-:a kohti. Ioneja kiteessä, ei erillisiä molekyylejä.'),
+    e('baking_soda', 'Baking soda', 'Ruokasooda', 'sodium hydrogencarbonate', 'natriumvetykarbonaatti', 'NaHCO3', // FI?
+      [ion('Na', '+', 1), ion('HCO3', '-', 1)],
+      'The hydrogencarbonate ion HCO3- stays together as one unit.',
+      'Vetykarbonaatti-ioni HCO3- pysyy yhtenä kokonaisuutena.'),
+    e('caustic_soda', 'Caustic soda (lye)', 'Lipeä', 'sodium hydroxide', 'natriumhydroksidi', 'NaOH',
+      [ion('Na', '+', 1), ion('OH', '-', 1)],
+      'Na+ and the hydroxide ion OH-. A strong base, handle with care.',
+      'Na+ ja hydroksidi-ioni OH-. Vahva emäs, käsittele varoen.'),
+    e('gypsum', 'Gypsum', 'Kipsi', 'calcium sulfate', 'kalsiumsulfaatti', 'CaSO4',
+      [ion('Ca', '2+', 1), ion('SO4', '2-', 1)],
+      'One Ca2+ balances one SO4 2-. Real gypsum also holds water in its crystal.',
+      'Yksi Ca2+ tasapainottaa yhden SO4 2-:n. Todellinen kipsi sisältää myös vettä kiteessään.'),
+    e('saltpeter', 'Saltpeter', 'Salpietari', 'potassium nitrate', 'kaliumnitraatti', 'KNO3',
+      [ion('K', '+', 1), ion('NO3', '-', 1)],
+      'K+ with the nitrate ion NO3-.',
+      'K+ ja nitraatti-ioni NO3-.'),
+    e('milk_of_magnesia', 'Milk of magnesia', 'Magnesiamaito', 'magnesium hydroxide', 'magnesiumhydroksidi', 'Mg(OH)2',
+      [ion('Mg', '2+', 1), ion('OH', '-', 2)],
+      'Mg2+ needs two OH- to balance the charge, so OH is in brackets.',
+      'Mg2+ tarvitsee kaksi OH-:a varauksen tasapainottamiseksi, siksi OH on sulkeissa.'),
+    e('copper_sulfate', 'Copper sulfate (bluestone)', 'Kuparisulfaatti (sinikivi)', 'copper(II) sulfate', 'kupari(II)sulfaatti', 'CuSO4', // FI?
+      [ion('Cu', '2+', 1), ion('SO4', '2-', 1)],
+      'Cu2+ and SO4 2-. The blue crystals contain water.',
+      'Cu2+ ja SO4 2-. Siniset kiteet sisältävät vettä.'),
+    e('fools_gold', "Fool's gold (pyrite)", 'Kissankulta (pyriitti)', 'iron(II) disulfide', 'rauta(II)disulfidi', 'FeS2', // FI?
+      [ion('Fe', '2+', 1), ion('S2', '2-', 1)],
+      'One Fe2+ with an S2 2- pair (two bonded sulfur atoms).',
+      'Yksi Fe2+ ja S2 2- -pari (kaksi sidottua rikkiatomia).'),
+    e('alum', 'Alum', 'Alunaa', 'potassium aluminium sulfate', 'kaliumalumiinisulfaatti', 'KAl(SO4)2', // FI?
+      [ion('K', '+', 1), ion('Al', '3+', 1), ion('SO4', '2-', 2)],
+      'K+ and Al3+ share two SO4 2-: 1 + 3 = 2 x 2.',
+      'K+ ja Al3+ jakavat kaksi SO4 2-:a: 1 + 3 = 2 x 2.'),
+    e('quartz', 'Quartz', 'Kvartsi', 'silicon dioxide', 'piidioksidi', 'SiO2', null,
+      'A network of Si and O atoms, no separate molecules.',
+      'Si- ja O-atomien verkko, ei erillisiä molekyylejä.')
+  ];
+})();
+
 /* ---- src/data/terms.js ---- */
 (function (terms) {
   function T(id, en, fi, defEn, defFi, extra) {
@@ -3920,6 +4130,14 @@ Chem.data.molecules.push({
   A('basics.s7.same', 'same formula', 'sama kaava');
 })(Chem.data.ui);
 
+/* ---- src/data/ui-deck.js ---- */
+(function (ui) {
+  function A(key, en, fi) { ui[key] = { en: en, fi: fi }; }
+  A('deck.title', 'Salts & minerals (no drawing)', 'Suolat ja mineraalit (ei piirrosta)');
+  A('deck.intro', 'These form crystals of ions or atoms, so there is no single molecule to draw.', 'Nämä muodostavat ioni- tai atomikiteitä, joten piirrettävää yksittäistä molekyyliä ei ole.');
+  A('deck.network', 'network of atoms, no separate molecules', 'atomiverkko, ei erillisiä molekyylejä');
+})(Chem.data.ui);
+
 /* ---- src/data/ui-gen.js ---- */
 (function (ui) {
   function A(key, en, fi) { ui[key] = { en: en, fi: fi }; }
@@ -4046,6 +4264,15 @@ Chem.data.molecules.push({
   A('naming.explain.group', 'This ending names the {group} group', 'Tämä pääte kertoo ryhmän: {group}');
   A('naming.explain.alkyl', 'alkyl = the part on the oxygen side, {n} carbons', 'alkyyli = happiatomin puoleinen osa, {n} hiiltä');
   A('naming.explain.connector', 'connector: joins the name parts', 'yhdistin: liittää nimen osat yhteen');
+})(Chem.data.ui);
+
+/* ---- src/data/ui-quiz-deck.js ---- */
+(function (ui) {
+  function A(key, en, fi) { ui[key] = { en: en, fi: fi }; }
+  A('quiz.prompt.name_to_formula', 'Which formula is {name}?', 'Mikä kaava on {name}?');
+  A('quiz.prompt.formula_to_name', 'Which substance has this formula?', 'Minkä aineen kaava tämä on?');
+  A('quiz.explain.ions', '{name} is {formula}: {ions}.', '{name} on {formula}: {ions}.');
+  A('quiz.explain.network', '{name} is {formula}: a network of atoms, no separate molecules.', '{name} on {formula}: atomiverkko, ei erillisiä molekyylejä.');
 })(Chem.data.ui);
 
 /* ---- src/data/ui-quiz-formula.js ---- */
@@ -4635,6 +4862,22 @@ Chem.data.molecules.push({
     return 'https://' + lang + '.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(Chem.pick(m.name)) + '&go=Go';
   }
 
+  function deckMatches(d, q) {
+    if (!q) return true;
+    return [d.name.en, d.name.fi, d.chem.en, d.chem.fi, d.formula].some(function (s) { return fold(s).indexOf(q) >= 0; });
+  }
+  function deckRow(d) {
+    var ions = d.network ? Chem.t('deck.network') : Chem.mol.ionsText(d);
+    var f = h('span', { class: 'deck-formula' });
+    f.innerHTML = Chem.mol.formulaHtml(d.formulaDisplay || d.formula);
+    var wiki = 'https://' + Chem.i18n.lang() + '.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(Chem.pick(d.chem)) + '&go=Go';
+    return h('li', { class: 'deck-item', dataset: { deck: d.id } },
+      h('strong', { class: 'deck-name' }, Chem.pick(d.name)), ' ', f,
+      h('div', { class: 'deck-ions' }, ions),
+      h('div', { class: 'deck-clue' }, Chem.pick(d.clue)),
+      h('a', { class: 'deck-wiki', href: wiki, target: '_blank', rel: 'noopener' }, Chem.pick(d.chem)));
+  }
+
   function render(c, params) {
     var root = h('div', { class: 'mols' });
     var all = sorted();
@@ -4645,6 +4888,9 @@ Chem.data.molecules.push({
     var cats = h('div', { class: 'mols-cats', role: 'group' });
     var list = h('div', { class: 'mols-list' });
     var detail = h('div', { class: 'mol-detail' });
+    var deckList = h('ul', { class: 'deck-list' });
+    var deckBox = h('details', { class: 'deck' }, h('summary', null, Chem.t('deck.title')),
+      h('p', { class: 'deck-intro' }, Chem.t('deck.intro')), deckList);
 
     CATS.forEach(function (k) {
       cats.appendChild(h('button', { type: 'button', dataset: { cat: k }, 'aria-pressed': 'false',
@@ -4665,7 +4911,16 @@ Chem.data.molecules.push({
           'aria-current': st.id === m.id ? 'true' : 'false',
           onclick: function () { select(m.id); } }, Chem.pick(m.name)));
       });
-      if (!n) list.appendChild(h('p', null, Chem.t('mol.empty')));
+      deckList.textContent = '';
+      var dn = 0;
+      (Chem.data.saltDeck || []).forEach(function (d) {
+        if (!deckMatches(d, q)) return;
+        dn++;
+        deckList.appendChild(deckRow(d));
+      });
+      deckBox.hidden = !dn;
+      if (q && dn) deckBox.open = true;
+      if (!n && !dn) list.appendChild(h('p', null, Chem.t('mol.empty')));
     }
 
     function select(id) {
@@ -4741,7 +4996,7 @@ Chem.data.molecules.push({
     }
 
     search.addEventListener('input', function () { st.q = search.value; renderList(); });
-    var left = h('div', { class: 'mols-left' }, search, cats, list);
+    var left = h('div', { class: 'mols-left' }, search, cats, list, deckBox);
     root.appendChild(left);
     root.appendChild(detail);
     c.appendChild(root);
@@ -4976,6 +5231,7 @@ Chem.data.molecules.push({
   // i18n-keys: quiz.topic.structure_to_formula, quiz.topic.name_formula_pair, quiz.topic.name_to_formula
   // i18n-keys: quiz.prompt.structure_to_formula, quiz.prompt.name_formula_pair, quiz.explain.counts, quiz.explain.pair
   // i18n-keys: quiz.hint.carbons, quiz.view, quiz.view.ball, quiz.view.skeletal, quiz.legend
+  // i18n-keys: quiz.prompt.name_to_formula, quiz.prompt.formula_to_name, quiz.explain.ions, quiz.explain.network
   var COUNT = 10;
   var FTYPES = ['structure_to_formula', 'name_formula_pair'];
   // State lives here (not in render) so a language switch or tab revisit re-renders in place.
@@ -5014,6 +5270,7 @@ Chem.data.molecules.push({
     vars.look = gid && Chem.data.groups[gid] ? Chem.pick(Chem.data.groups[gid].look) : '';
     vars.clue = mol && mol.clue ? Chem.pick(mol.clue) : '';
     vars.suffix = v.suffix ? Chem.pick(v.suffix) : '';
+    vars.ions = v.ions || '';
     vars.counts = v.counts ? Q.countsText(v.counts) : '';
     vars.formula = v.formulaDisplay || v.formula || '';
     vars.carbons = v.carbons != null ? v.carbons : '';
@@ -5022,7 +5279,8 @@ Chem.data.molecules.push({
   }
   function promptText(q) {
     var p = q.prompt, key = 'quiz.prompt.' + q.type;
-    if (q.type === 'spot_group' && p.multi) key += '_multi';
+    if (q.type === 'name_to_formula' && p.kind === 'formula') key = 'quiz.prompt.formula_to_name';
+    else if (q.type === 'spot_group' && p.multi) key += '_multi';
     else if (q.type === 'match_product') key = p.kind === 'mol' ? 'quiz.prompt.match_struct' : 'quiz.prompt.match_name';
     if (!has(key)) return '';
     return Chem.t(key, { name: p.labelEn ? label(p) : '' });
@@ -5041,6 +5299,8 @@ Chem.data.molecules.push({
       d.innerHTML = svgOf(mol, { scale: 40, highlight: hl, style: q.view });
       el.appendChild(d);
       if (q.view === 'ball') el.appendChild(h('div', { class: 'quiz-legend', 'aria-label': Chem.t('quiz.legend') })).innerHTML = Chem.draw.legend(mol);
+    } else if (p.kind === 'formula') {
+      el.appendChild(h('p', { class: 'quiz-name quiz-formula' })).innerHTML = '<strong>' + Chem.mol.formulaHtml(p.formula) + '</strong>';
     } else if (p.labelEn && !t) el.appendChild(h('p', { class: 'quiz-name' }, label(p)));
     else if (p.labelEn) el.appendChild(h('p', { class: 'quiz-name' }, h('strong', null, label(p))));
     return el;
@@ -5270,6 +5530,7 @@ Chem.data.molecules.push({
       bad.forEach(function (r) {
         var q = r.q, li = h('li', null, h('p', null, promptText(q)));
         var m = molOf(q.prompt), d;
+        if (q.prompt.kind === 'formula') li.appendChild(h('p', null, q.prompt.formula));
         if (q.prompt.labelEn) li.appendChild(h('p', null, h('strong', null, label(q.prompt))));
         if (m) { d = h('div', { class: 'quiz-svg' }); d.innerHTML = svgOf(m, { scale: 30 }); li.appendChild(d); }
         li.appendChild(h('p', null, '✓ ' + Chem.t('quiz.correct_answer') + ': ' + q.answer.map(function (i) { return label(q.options[i]); }).join(', ')));

@@ -45,6 +45,8 @@
     return out;
   }
 
+  Q.hillOf = hill; Q.variantsOf = variants; // shared with name_to_formula (14c)
+
   function pool(level) {
     var max = level === 1 ? 8 : level === 2 ? 15 : 25;
     return Chem.data.molecules.filter(function (m) { return m.atoms.length <= max; });

@@ -26,7 +26,7 @@ Update after every task. Keep short.
 | T19 | molecules batch D (formula-puzzle set) | done |
 | T20 | formula quiz types + Basics count card | done |
 | T21 | molecules batch E (extra covalent) | done |
-| T22 | salt/mineral deck + name→formula quiz | todo |
+| T22 | salt/mineral deck + name→formula quiz | done |
 | T18 | integration, QA, polish, PR (run last) | todo |
 
 Status values: `todo | doing | done | blocked`.
@@ -61,7 +61,7 @@ Status values: `todo | doing | done | blocked`.
 - T12: `29-name-segments.js` (`Chem.ui.nameSegments(parts,{onActive,activeIndex})`, fires on click/hover/focus), `31-tab-naming.js`, `data/naming-examples.js`, `data/ui-naming-tab.js`, `styles/30-naming.css`, `test/tab-naming.test.mjs`. Tab accepts `params.spec` to preselect a matching example. Smoke test no longer expects the naming placeholder.
 
 - T13: `32-tab-groups.js`, `data/ui-groups.js`, `styles/31-groups.css`, `test/tab-groups.test.mjs`. Cards are `.group-card[data-group]`, filters `[data-filter]`, chips `.found-chip[data-mol]`. Expanded card redraws svg at larger scale. Smoke test no longer expects groups placeholder. FI strings unflagged.
-- T14: `33-tab-molecules.js`, `data/ui-molecules.js`, `styles/32-molecules.css`, `test/tab-molecules.test.mjs`. List `.mol-item[data-mol]`, cats `[data-cat]`, group chips `[data-group]` (`*` = all groups), `.mol-practice/.mol-reveal/.mol-name/.mol-note`. `params.mol` deep link. Wiki: `m.wiki` (string or {en,fi}) else search fallback. T22 salt-deck section not added. Smoke test no longer expects molecules placeholder.
+- T14: `33-tab-molecules.js`, `data/ui-molecules.js`, `styles/32-molecules.css`, `test/tab-molecules.test.mjs`. List `.mol-item[data-mol]`, cats `[data-cat]`, group chips `[data-group]` (`*` = all groups), `.mol-practice/.mol-reveal/.mol-name/.mol-note`. `params.mol` deep link. Wiki: `m.wiki` (string or {en,fi}) else search fallback. Smoke test no longer expects molecules placeholder.
 
 - T16: `35-tab-quiz.js`, `data/ui-quiz-tab.js`, `styles/33-quiz.css`, `test/tab-quiz.test.mjs`. Added `Chem.quiz.seed(n)`/`Chem.quiz.rng()` in 14-quiz.js. Round state is module-level so lang switch/tab revisit resumes. Generic prompt/option rendering (molId/spec -> svg, else label); prompt text from `quiz.prompt.<type>` if defined. Smoke test no longer expects quiz placeholder. Round view option (ball/skeletal) not built (no formula types yet; T20 adds it, `q.view` is passed to draw style).
 
@@ -81,3 +81,5 @@ Status values: `todo | doing | done | blocked`.
 - T21: `tools/roster/e.json` -> `src/data/molecules-e.js` (9 mols, all validate; 50 total), `test/molecules-e.test.mjs`. Naphthalene uses roster `groups: []` override (tool's SMARTS would tag it aromatic; spec says empty).
 
 - T20: `14b-quiz-formula.js` (builders `structure_to_formula`, `name_formula_pair`; `Chem.quiz.countsText`), `data/ui-quiz-formula.js`, `data/ui-basics-count.js`. Options use Hill-order formula strings for all choices (avoids `CH3OH` vs `CH4O` giveaway); `formulaDisplay` appears only in the explanation vars. Options: kind `formula`/`pair` with `formula`, UI renders via `formulaHtml`. `q.view` ('ball' default, from `opts.view`); quiz UI has ball/skeletal buttons on start screen and in-question (`[data-view]`), persisted via `Chem.storage.patch({view})`. Pools: level 1 <= 8 heavy atoms, level 2 <= 15, level 3 <= 25 (library only). Basics section 8 = 8th `<details>`.
+
+- T22: `data/saltdeck.js` (10 entries), `10b-salts.js` (`Chem.mol.ionsText/deckErrors/parseGeneric`; `ionHtml` in 10-mol.js accepts `{sym,charge}` or `'HCO3-'`/`'SO4^2-'`), `14c-quiz-name-formula.js` (`name_to_formula`; formula options Hill for molecules, as written for deck; level 3 picks deck 40%; reverse prompt `{kind:'formula'}`), `data/ui-quiz-deck.js`, `data/ui-deck.js`, deck `<details class=deck>` in Molecules tab (rows `.deck-item[data-deck]`, search matches it). Exposed `Chem.quiz.hillOf/variantsOf` from 14b. Validator checks deck. tab-quiz multi test seed changed 11->14 (round mix shifted with new type). FI names flagged `// FI?` in saltdeck.js.

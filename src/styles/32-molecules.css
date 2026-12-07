@@ -11,3 +11,7 @@
 .mol-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: .5em 0; }
 .mol-formula { font-family: var(--mono); }
 .mol-note { margin: .5em 0; padding: 6px 10px; border-radius: var(--radius); background: var(--panel-2); color: var(--ink-2); font-size: .9em; }
+.deck { margin-top: 1rem; }
+.deck-list { list-style: none; padding: 0; margin: 0; }
+.deck-item { padding: .4rem 0; border-top: 1px solid #ddd; }
+.deck-ions, .deck-clue { font-size: .9em; }
