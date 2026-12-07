@@ -192,6 +192,8 @@
       formula: '', atoms: atoms, bonds: bonds, groups: groups, clue: { en: '', fi: '' }
     };
     mol.formula = Chem.mol.formula(mol);
+    var cond = Chem.mol.condensed && Chem.mol.condensed(mol);
+    if (cond && cond !== mol.formula) mol.formulaDisplay = cond;
     if (Chem.naming && Chem.naming.name) {
       var nm = Chem.naming.name(s);
       if (nm && nm.ok) mol.name = { en: nm.en.full, fi: nm.fi.full };

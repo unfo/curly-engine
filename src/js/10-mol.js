@@ -179,7 +179,7 @@
       err('formula mismatch: computed ' + M.formula(mol) + ', declared ' + mol.formula);
     }
     if (mol.formulaDisplay) {
-      var pc = parseFormula(mol.formulaDisplay), pf = parseFormula(mol.formula || '');
+      var pc = parseFormula(mol.formulaDisplay.replace(/[=\u2261]/g, '')), pf = parseFormula(mol.formula || '');
       if (!pc || !pf || !sameCounts(pc, pf)) err('formulaDisplay counts differ from formula');
     }
 

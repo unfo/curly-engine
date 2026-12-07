@@ -176,7 +176,7 @@
     });
     box.appendChild(names);
     var f = h('p', { class: 'sandbox-formula' });
-    f.innerHTML = Chem.util.esc(Chem.t('common.formula')) + ': ' + Chem.mol.formulaHtml(b.mol.formula);
+    f.innerHTML = Chem.util.esc(Chem.t('common.formula')) + ': ' + Chem.mol.formulaBoth(b.mol);
     box.appendChild(f);
     if (nm.trivial) box.appendChild(h('p', { class: 'sandbox-trivial' }, Chem.t('sandbox.trivial') + ': ' + (nm.trivial[lang] || nm.trivial.en)));
     var gid = s.group || (s.family === 'ring' ? 'cycloalkane' : s.unsat === 'ene' ? 'alkene' : s.unsat === 'yne' ? 'alkyne' : 'alkane');

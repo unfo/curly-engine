@@ -102,7 +102,7 @@
       names.innerHTML = Chem.util.esc(Chem.t('naming.dissect.names')) + ': ' +
         ['en', 'fi'].map(function (l) {
           return '<span class="' + (l === lang ? 'cur' : '') + '" data-lang="' + l + '">' + l.toUpperCase() + ' ' + Chem.util.esc(nm[l].full) + '</span>';
-        }).join(' · ') + ' · ' + Chem.mol.formulaHtml(b.mol.formula);
+        }).join(' · ') + ' · ' + Chem.mol.formulaBoth(b.mol);
       out.appendChild(names);
       if (nm.trivial) {
         var tv = nm.trivial[lang] || nm.trivial.en;
