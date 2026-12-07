@@ -71,6 +71,7 @@ Status values: `todo | doing | done | blocked`.
 
 ## Known gaps
 - No PR opened (user did not ask); work is pushed on branch `claude/festive-noether-vd024q`.
+- `test/tab-quiz.test.mjs` "full round via clicks" failed once in ~10 runs (seen in full-suite run; unseeded round, not reproduced in isolation).
 - Screenshots are viewport-only (1000x800), not full page.
 - Finnish strings were not reviewed by a native speaker.
 
