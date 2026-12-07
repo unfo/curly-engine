@@ -1,0 +1,10 @@
+.basics-card > summary { font-size: 1.1rem; }
+.basics-row { display: flex; flex-wrap: wrap; gap: var(--gap); align-items: flex-start; }
+.basics-row > figure { flex: 1 1 140px; margin: 0; text-align: center; }
+.basics-row figcaption { font-size: 0.9rem; color: var(--ink-2); }
+.basics-card figure { margin: .5em 0; }
+.basics-card svg.mini { max-width: 320px; width: 100%; display: block; margin: .5em auto; }
+.basics-card svg.mini text { fill: var(--ink); font-size: 14px; font-family: inherit; }
+.basics-formula { font-family: ui-monospace, "SF Mono", Consolas, monospace; }
+.basics-valence { border-collapse: collapse; margin: .5em 0; }
+.basics-valence td, .basics-valence th { border: 1px solid var(--line); padding: 2px 10px; text-align: center; }
