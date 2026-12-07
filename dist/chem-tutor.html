@@ -160,6 +160,21 @@ details[open] > summary { margin-bottom: .5em; }
 .groups-compare { margin: 1em 0; }
 .groups-compare-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
 
+/* ---- src/styles/32-molecules.css ---- */
+.mols { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: var(--gap); align-items: start; }
+@media (max-width: 700px) { .mols { grid-template-columns: 1fr; } }
+.mols-search { width: 100%; min-height: 40px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font: inherit; }
+.mols-cats, .mol-gchips { display: flex; flex-wrap: wrap; gap: 6px; margin: .5em 0; }
+.mols-cats button, .mol-gchips button, .mol-tools button, .mol-item { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+.mols-cats button[aria-pressed=true], .mol-gchips button[aria-pressed=true], .mol-tools button[aria-pressed=true], .mol-item[aria-current=true] { border-color: var(--accent); font-weight: 600; }
+.mols-list { display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow-y: auto; }
+.mol-item { text-align: left; width: 100%; }
+.mol-detail { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 10px; }
+.mol-svg { text-align: center; }
+.mol-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: .5em 0; }
+.mol-formula { font-family: var(--mono); }
+.mol-note { margin: .5em 0; padding: 6px 10px; border-radius: var(--radius); background: var(--panel-2); color: var(--ink-2); font-size: .9em; }
+
 </style>
 </head>
 <body>
@@ -3368,6 +3383,33 @@ Chem.data.molecules.push({
   A('groups.cmp.acetic_acid', 'C=O plus O–H: a carboxylic acid.', 'C=O ja O–H: karboksyylihappo.');
 })(Chem.data.ui);
 
+/* ---- src/data/ui-molecules.js ---- */
+(function (ui) {
+  function A(key, en, fi) { ui[key] = { en: en, fi: fi }; }
+  A('mol.search', 'Search molecules', 'Hae molekyylejä');
+  A('mol.search_ph', 'Name or formula', 'Nimi tai kaava');
+  A('mol.cat.basic', 'Basic', 'Perusaineet');
+  A('mol.cat.solvent', 'Solvents', 'Liuottimet');
+  A('mol.cat.everyday', 'Everyday', 'Arkiaineet');
+  A('mol.cat.food', 'Food', 'Ruoka');
+  A('mol.cat.medicine', 'Medicine', 'Lääkkeet');
+  A('mol.cat.controlled', 'Controlled', 'Valvotut');
+  A('mol.cat.all', 'All', 'Kaikki');
+  A('mol.empty', 'No molecules found.', 'Molekyylejä ei löytynyt.');
+  A('mol.select', 'Pick a molecule from the list.', 'Valitse molekyyli listasta.');
+  A('mol.atoms', 'All atoms', 'Kaikki atomit');
+  A('mol.groups', 'Groups present', 'Ryhmät molekyylissä');
+  A('mol.groups_all', 'All groups', 'Kaikki ryhmät');
+  A('mol.no_groups', 'No functional groups.', 'Ei funktionaalisia ryhmiä.');
+  A('mol.iupac', 'IUPAC name', 'IUPAC-nimi');
+  A('mol.formula', 'Formula', 'Kaava');
+  A('mol.clue', 'How to recognise it', 'Miten tunnistat');
+  A('mol.wiki', 'Wikipedia', 'Wikipedia');
+  A('mol.practice', 'Practice mode', 'Harjoitustila');
+  A('mol.reveal', 'Reveal', 'Paljasta');
+  A('mol.hidden', 'Name hidden. Look at the structure.', 'Nimi piilotettu. Katso rakennetta.');
+})(Chem.data.ui);
+
 /* ---- src/data/ui-naming-tab.js ---- */
 (function (ui) {
   function A(key, en, fi) { ui[key] = { en: en, fi: fi }; }
@@ -3901,6 +3943,149 @@ Chem.data.molecules.push({
   }
 
   Chem.app.registerTab({ id: 'groups', labelKey: 'tab.groups', render: render });
+})();
+
+/* ---- src/js/33-tab-molecules.js ---- */
+(function () {
+  var h = Chem.util.h;
+  var CATS = ['basic', 'solvent', 'everyday', 'food', 'medicine', 'controlled'];
+  // i18n-keys: mol.cat.basic, mol.cat.solvent, mol.cat.everyday, mol.cat.food, mol.cat.medicine, mol.cat.controlled
+
+  function fold(s) {
+    return String(s || '').toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/å/g, 'a');
+  }
+  function sorted() {
+    return Chem.mol.all().slice().sort(function (a, b) {
+      return (a.difficulty - b.difficulty) || Chem.pick(a.name).localeCompare(Chem.pick(b.name), Chem.i18n.lang());
+    });
+  }
+  function matches(m, q) {
+    if (!q) return true;
+    return [m.name.en, m.name.fi, m.formula].some(function (s) { return fold(s).indexOf(q) >= 0; });
+  }
+  function wikiUrl(m) {
+    var lang = Chem.i18n.lang();
+    var w = m.wiki && (m.wiki[lang] || m.wiki.en);
+    if (typeof m.wiki === 'string') w = m.wiki;
+    if (w) return 'https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(String(w).replace(/ /g, '_'));
+    return 'https://' + lang + '.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(Chem.pick(m.name)) + '&go=Go';
+  }
+
+  function render(c, params) {
+    var root = h('div', { class: 'mols' });
+    var all = sorted();
+    var st = { q: '', cat: null, id: null, atoms: false, hl: null, practice: false, revealed: false };
+    if (params && params.mol && Chem.mol.byId(params.mol)) st.id = params.mol;
+
+    var search = h('input', { type: 'search', class: 'mols-search', 'aria-label': Chem.t('mol.search'), placeholder: Chem.t('mol.search_ph') });
+    var cats = h('div', { class: 'mols-cats', role: 'group' });
+    var list = h('div', { class: 'mols-list' });
+    var detail = h('div', { class: 'mol-detail' });
+
+    CATS.forEach(function (k) {
+      cats.appendChild(h('button', { type: 'button', dataset: { cat: k }, 'aria-pressed': 'false',
+        onclick: function () { st.cat = st.cat === k ? null : k; renderList(); } }, Chem.t('mol.cat.' + k)));
+    });
+
+    function renderList() {
+      Array.prototype.forEach.call(cats.children, function (b) {
+        b.setAttribute('aria-pressed', b.dataset.cat === st.cat ? 'true' : 'false');
+      });
+      list.textContent = '';
+      var q = fold(st.q.trim()), n = 0;
+      all.forEach(function (m) {
+        if (st.cat && (m.category || []).indexOf(st.cat) < 0) return;
+        if (!matches(m, q)) return;
+        n++;
+        list.appendChild(h('button', { type: 'button', class: 'mol-item', dataset: { mol: m.id },
+          'aria-current': st.id === m.id ? 'true' : 'false',
+          onclick: function () { select(m.id); } }, Chem.pick(m.name)));
+      });
+      if (!n) list.appendChild(h('p', null, Chem.t('mol.empty')));
+    }
+
+    function select(id) {
+      st.id = id; st.hl = null; st.revealed = false;
+      renderList();
+      renderDetail();
+    }
+
+    function renderDetail() {
+      detail.textContent = '';
+      var m = st.id && Chem.mol.byId(st.id);
+      if (!m) { detail.appendChild(h('p', null, Chem.t('mol.select'))); return; }
+      var hidden = st.practice && !st.revealed;
+      var groups = (m.groups || []).map(function (g) { return g.id; })
+        .filter(function (id, i, a) { return a.indexOf(id) === i; });
+
+      var svg = h('div', { class: 'mol-svg' });
+      function draw() {
+        var hl = st.hl === '*' ? groups : st.hl;
+        svg.innerHTML = Chem.draw.svg(m, { explicit: st.atoms, highlight: hl, dim: !!hl, scale: 56 });
+      }
+      draw();
+
+      var tools = h('div', { class: 'mol-tools' });
+      tools.appendChild(h('button', { type: 'button', class: 'mol-atoms', 'aria-pressed': st.atoms ? 'true' : 'false',
+        onclick: function () { st.atoms = !st.atoms; renderDetail(); } }, Chem.t('mol.atoms')));
+      tools.appendChild(h('button', { type: 'button', class: 'mol-practice', 'aria-pressed': st.practice ? 'true' : 'false',
+        onclick: function () { st.practice = !st.practice; st.revealed = false; renderDetail(); } }, Chem.t('mol.practice')));
+      if (hidden) {
+        tools.appendChild(h('button', { type: 'button', class: 'mol-reveal',
+          onclick: function () { st.revealed = true; renderDetail(); } }, Chem.t('mol.reveal')));
+      }
+
+      var gchips = h('div', { class: 'mol-gchips', role: 'group', 'aria-label': Chem.t('mol.groups') });
+      function chip(key, html) {
+        var b = h('button', { type: 'button', dataset: { group: key }, 'aria-pressed': st.hl === key ? 'true' : 'false',
+          onclick: function () { st.hl = st.hl === key ? null : key; renderDetail(); } });
+        b.innerHTML = html;
+        gchips.appendChild(b);
+      }
+      groups.forEach(function (id) { chip(id, Chem.markup('{{t:' + id + '|plain}}')); });
+      if (groups.length > 1) chip('*', Chem.util.esc(Chem.t('mol.groups_all')));
+
+      detail.appendChild(svg);
+      detail.appendChild(tools);
+      if (groups.length) detail.appendChild(gchips);
+
+      if (hidden) {
+        detail.appendChild(h('p', { class: 'mol-hidden' }, Chem.t('mol.hidden')));
+      } else {
+        detail.appendChild(h('h3', { class: 'mol-name' }, Chem.pick(m.name)));
+        if (m.iupac) detail.appendChild(h('p', { class: 'mol-iupac' }, Chem.t('mol.iupac') + ': ' + Chem.pick(m.iupac)));
+        detail.appendChild(h('p', { class: 'mol-clue' }, h('strong', null, Chem.t('mol.clue') + ': '), Chem.pick(m.clue)));
+      }
+      var f = h('p', null, Chem.t('mol.formula') + ': ');
+      f.appendChild(h('span', { class: 'mol-formula', html: null }));
+      f.lastChild.innerHTML = Chem.mol.formulaHtml(Chem.mol.formulaDisplay(m));
+      detail.appendChild(f);
+      detail.appendChild(h('p', null, h('a', { href: wikiUrl(m), target: '_blank', rel: 'noopener' }, Chem.t('mol.wiki'))));
+
+      detail.appendChild(h('h4', null, Chem.t('mol.groups')));
+      if (groups.length) {
+        var ul = h('ul', { class: 'mol-groups' });
+        groups.forEach(function (id) {
+          var li = h('li');
+          li.innerHTML = Chem.markup('{{t:' + id + '}}');
+          ul.appendChild(li);
+        });
+        detail.appendChild(ul);
+      } else detail.appendChild(h('p', null, Chem.t('mol.no_groups')));
+
+      if (m.note) detail.appendChild(h('div', { class: 'mol-note', role: 'note' }, Chem.pick(m.note)));
+    }
+
+    search.addEventListener('input', function () { st.q = search.value; renderList(); });
+    var left = h('div', { class: 'mols-left' }, search, cats, list);
+    root.appendChild(left);
+    root.appendChild(detail);
+    c.appendChild(root);
+    renderList();
+    renderDetail();
+  }
+
+  Chem.app.registerTab({ id: 'molecules', labelKey: 'tab.molecules', render: render });
 })();
 
 /* ---- src/js/36-placeholders.js ---- */

@@ -1,0 +1,13 @@
+.mols { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: var(--gap); align-items: start; }
+@media (max-width: 700px) { .mols { grid-template-columns: 1fr; } }
+.mols-search { width: 100%; min-height: 40px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font: inherit; }
+.mols-cats, .mol-gchips { display: flex; flex-wrap: wrap; gap: 6px; margin: .5em 0; }
+.mols-cats button, .mol-gchips button, .mol-tools button, .mol-item { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+.mols-cats button[aria-pressed=true], .mol-gchips button[aria-pressed=true], .mol-tools button[aria-pressed=true], .mol-item[aria-current=true] { border-color: var(--accent); font-weight: 600; }
+.mols-list { display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow-y: auto; }
+.mol-item { text-align: left; width: 100%; }
+.mol-detail { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 10px; }
+.mol-svg { text-align: center; }
+.mol-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: .5em 0; }
+.mol-formula { font-family: var(--mono); }
+.mol-note { margin: .5em 0; padding: 6px 10px; border-radius: var(--radius); background: var(--panel-2); color: var(--ink-2); font-size: .9em; }
