@@ -21,7 +21,7 @@ test('app shell: 6 tabs, each activates its panel', async () => {
     const t = d.querySelector(`[data-tab=${id}]`);
     assert.equal(t.getAttribute('aria-selected'), 'true');
     assert.equal(window.location.hash, '#' + id);
-    if (id !== 'basics' && id !== 'naming' && id !== 'groups' && id !== 'molecules' && id !== 'quiz') assert.match(d.querySelector('[role=tabpanel]').textContent, new RegExp('Coming soon: ' + id));
+    if (id !== 'basics' && id !== 'naming' && id !== 'groups' && id !== 'molecules' && id !== 'quiz' && id !== 'sandbox') assert.match(d.querySelector('[role=tabpanel]').textContent, new RegExp('Coming soon: ' + id));
   }
   assert.deepEqual(errors, []);
 });

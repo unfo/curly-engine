@@ -1,0 +1,16 @@
+.sandbox { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 1.2rem; align-items: start; }
+.sandbox-controls { display: flex; flex-direction: column; gap: .8rem; }
+.sandbox-controls fieldset { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .7rem; margin: 0; }
+.sandbox-controls legend { font-weight: 600; font-size: .9rem; }
+.sandbox-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.sandbox-row input[type=range] { flex: 1; min-width: 100px; }
+.sandbox-row .val { min-width: 1.5em; text-align: center; font-weight: 600; }
+.sandbox select, .sandbox button { font: inherit; min-height: 40px; }
+.sandbox-presets { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sandbox-notice { background: var(--panel); border-left: 4px solid var(--accent); padding: .4rem .7rem; margin: 0; }
+.sandbox-out { min-width: 0; }
+.sandbox-names p { margin: .2em 0; }
+.sandbox-names .cur { font-weight: 700; }
+.sandbox-formula { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.sandbox-explain { min-height: 1.5em; }
+@media (max-width: 640px) { .sandbox { grid-template-columns: 1fr; } }
