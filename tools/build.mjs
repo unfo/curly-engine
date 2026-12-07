@@ -21,8 +21,14 @@ export function build() {
     .replace('<!--SCRIPTS-->', () => `<script>\n${parts.join('\n')}\n</script>`);
   const out = path.join(ROOT, 'dist', 'chem-tutor.html');
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, html);
-  return { out, size: Buffer.byteLength(html) };
+  let same = false;
+  try { same = fs.readFileSync(out, 'utf8') === html; } catch (e) { same = false; }
+  if (!same) {
+    const tmp = `${out}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, html);
+    fs.renameSync(tmp, out);
+  }
+  return { out, size: Buffer.byteLength(html), html };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

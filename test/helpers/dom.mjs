@@ -2,9 +2,9 @@ import { JSDOM } from 'jsdom';
 import { build } from '../../tools/build.mjs';
 
 export async function loadApp({ lang = 'en-US' } = {}) {
-  const { out } = build();
+  const { html } = build();
   const errors = [];
-  const dom = await JSDOM.fromFile(out, {
+  const dom = new JSDOM(html, {
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     url: 'http://localhost/chem-tutor.html',
