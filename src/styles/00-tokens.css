@@ -1,0 +1,29 @@
+:root {
+  --bg:#f7f7f5; --panel:#ffffff; --panel-2:#f0f0ec;
+  --ink:#1d2127; --ink-2:#555d68; --line:#d9dbd6;
+  --accent:#2b6cb0; --good:#2f855a; --bad:#c53030;
+  --el-O:#d03a3a; --el-N:#2f5fd0; --el-S:#a07a00;
+  --el-C:#4a4f57; --el-H:#e9ebee; --el-P:#e07b00; --el-Cl:#2f9e44;
+  --g-alcohol:#2b6cb0; --g-phenol:#6b46c1; --g-ether:#2c7a7b;
+  --g-aldehyde:#c05621; --g-ketone:#b7791f; --g-carboxylic_acid:#c53030;
+  --g-ester:#2f855a; --g-amine:#3182ce; --g-amide:#97266d;
+  --g-alkene:#718096; --g-alkyne:#4a5568; --g-aromatic:#805ad5;
+  --g-generic:#e0a000;
+  --radius:10px; --gap:12px; --maxw:980px;
+  --font:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:ui-monospace, "SF Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#14161a; --panel:#1c1f25; --panel-2:#23272f;
+    --ink:#e6e8eb; --ink-2:#9aa3ae; --line:#343a44;
+    --accent:#6aa8ff; --good:#5fd08f; --bad:#ff7b72;
+    --el-O:#ff7b72; --el-N:#7aa2ff; --el-S:#e3c24a;
+    --el-C:#8b929c; --el-H:#d5d9de; --el-P:#ff9f2e; --el-Cl:#51cf66;
+    --g-alcohol:#6aa8ff; --g-phenol:#b794f4; --g-ether:#4fd1c5;
+    --g-aldehyde:#f6ad55; --g-ketone:#ecc94b; --g-carboxylic_acid:#fc8181;
+    --g-ester:#68d391; --g-amine:#63b3ed; --g-amide:#f687b3;
+    --g-alkene:#a0aec0; --g-alkyne:#cbd5e0; --g-aromatic:#d6bcfa;
+    --g-generic:#f2c94c;
+  }
+}
