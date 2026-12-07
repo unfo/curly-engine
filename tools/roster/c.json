@@ -1,0 +1,601 @@
+[
+ {
+  "id": "amphetamine",
+  "category": [
+   "controlled"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Amphetamine",
+   "fi": "Amfetamiini"
+  },
+  "formula": "C9H13N",
+  "smiles": "CC(N)Cc1ccccc1",
+  "clue": {
+   "en": "Benzene ring, two-carbon link, then an amine (NH2) on the second carbon.",
+   "fi": "Bentseenirengas, kahden hiilen ketju ja amiini (NH2) toisessa hiilessä."
+  },
+  "iupac": {
+   "en": "1-phenylpropan-2-amine",
+   "fi": "1-fenyylipropan-2-amiini"
+  },
+  "note": {
+   "en": "Controlled substance in many jurisdictions. Shown for structure reading only.",
+   "fi": "Monissa maissa valvottu aine. Näytetään vain rakenteen lukemisen harjoitteluun."
+  }
+ },
+ {
+  "id": "morphine",
+  "category": [
+   "controlled"
+  ],
+  "difficulty": 3,
+  "name": {
+   "en": "Morphine",
+   "fi": "Morfiini"
+  },
+  "formula": "C17H19NO3",
+  "smiles": "CN1CCC23C4C1CC5=C2C(=C(C=C5)O)OC3C(C=C4)O",
+  "clue": {
+   "en": "Five fused rings with a phenol OH, an alcohol OH, an ether bridge and a tertiary N–CH3 amine.",
+   "fi": "Viisi yhteen sulautunutta rengasta: fenoli-OH, alkoholi-OH, eetterisilta ja tertiäärinen N–CH3-amiini."
+  },
+  "note": {
+   "en": "Controlled substance in many jurisdictions. Shown for structure reading only.",
+   "fi": "Monissa maissa valvottu aine. Näytetään vain rakenteen lukemisen harjoitteluun."
+  },
+  "atoms": [
+   {
+    "i": 0,
+    "el": "C",
+    "x": 5.646,
+    "y": 1.192
+   },
+   {
+    "i": 1,
+    "el": "N",
+    "x": 4.77,
+    "y": 0.709
+   },
+   {
+    "i": 2,
+    "el": "C",
+    "x": 3.771,
+    "y": 0.685
+   },
+   {
+    "i": 3,
+    "el": "C",
+    "x": 3.333,
+    "y": 1.696
+   },
+   {
+    "i": 4,
+    "el": "C",
+    "x": 2.333,
+    "y": 1.672
+   },
+   {
+    "i": 5,
+    "el": "C",
+    "x": 3.046,
+    "y": 0.971
+   },
+   {
+    "i": 6,
+    "el": "C",
+    "x": 4.057,
+    "y": 1.41
+   },
+   {
+    "i": 7,
+    "el": "C",
+    "x": 4.372,
+    "y": 2.359
+   },
+   {
+    "i": 8,
+    "el": "C",
+    "x": 3.692,
+    "y": 3.093
+   },
+   {
+    "i": 9,
+    "el": "C",
+    "x": 2.88,
+    "y": 2.509
+   },
+   {
+    "i": 10,
+    "el": "C",
+    "x": 2.298,
+    "y": 3.322
+   },
+   {
+    "i": 11,
+    "el": "C",
+    "x": 2.397,
+    "y": 4.317
+   },
+   {
+    "i": 12,
+    "el": "C",
+    "x": 3.358,
+    "y": 4.595
+   },
+   {
+    "i": 13,
+    "el": "C",
+    "x": 4.149,
+    "y": 3.982
+   },
+   {
+    "i": 14,
+    "el": "O",
+    "x": 1.598,
+    "y": 4.918
+   },
+   {
+    "i": 15,
+    "el": "O",
+    "x": 1.623,
+    "y": 2.584
+   },
+   {
+    "i": 16,
+    "el": "C",
+    "x": 1.334,
+    "y": 1.627
+   },
+   {
+    "i": 17,
+    "el": "C",
+    "x": 0.982,
+    "y": 0.691
+   },
+   {
+    "i": 18,
+    "el": "C",
+    "x": 1.821,
+    "y": 0.147
+   },
+   {
+    "i": 19,
+    "el": "C",
+    "x": 2.81,
+    "y": 0.0
+   },
+   {
+    "i": 20,
+    "el": "O",
+    "x": 0.0,
+    "y": 0.88
+   }
+  ],
+  "bonds": [
+   {
+    "a": 0,
+    "b": 1,
+    "o": 1
+   },
+   {
+    "a": 1,
+    "b": 2,
+    "o": 1
+   },
+   {
+    "a": 2,
+    "b": 3,
+    "o": 1
+   },
+   {
+    "a": 3,
+    "b": 4,
+    "o": 1
+   },
+   {
+    "a": 4,
+    "b": 5,
+    "o": 1
+   },
+   {
+    "a": 5,
+    "b": 6,
+    "o": 1
+   },
+   {
+    "a": 6,
+    "b": 7,
+    "o": 1
+   },
+   {
+    "a": 7,
+    "b": 8,
+    "o": 1
+   },
+   {
+    "a": 8,
+    "b": 9,
+    "o": 2
+   },
+   {
+    "a": 9,
+    "b": 10,
+    "o": 1
+   },
+   {
+    "a": 10,
+    "b": 11,
+    "o": 2
+   },
+   {
+    "a": 11,
+    "b": 12,
+    "o": 1
+   },
+   {
+    "a": 12,
+    "b": 13,
+    "o": 2
+   },
+   {
+    "a": 11,
+    "b": 14,
+    "o": 1
+   },
+   {
+    "a": 10,
+    "b": 15,
+    "o": 1
+   },
+   {
+    "a": 15,
+    "b": 16,
+    "o": 1
+   },
+   {
+    "a": 16,
+    "b": 17,
+    "o": 1
+   },
+   {
+    "a": 17,
+    "b": 18,
+    "o": 1
+   },
+   {
+    "a": 18,
+    "b": 19,
+    "o": 2
+   },
+   {
+    "a": 17,
+    "b": 20,
+    "o": 1
+   },
+   {
+    "a": 6,
+    "b": 1,
+    "o": 1
+   },
+   {
+    "a": 9,
+    "b": 4,
+    "o": 1
+   },
+   {
+    "a": 16,
+    "b": 4,
+    "o": 1
+   },
+   {
+    "a": 19,
+    "b": 5,
+    "o": 1
+   },
+   {
+    "a": 13,
+    "b": 8,
+    "o": 1
+   }
+  ]
+ },
+ {
+  "id": "thc",
+  "category": [
+   "controlled"
+  ],
+  "difficulty": 3,
+  "name": {
+   "en": "THC (Δ9-tetrahydrocannabinol)",
+   "fi": "THC (Δ9-tetrahydrokannabinoli)"
+  },
+  "formula": "C21H30O2",
+  "smiles": "CCCCCC1=CC(=C2C3C=C(CCC3C(OC2=C1)(C)C)C)O",
+  "clue": {
+   "en": "Benzene ring with a phenol OH and a five-carbon chain, fused to a ring system through an ether O.",
+   "fi": "Bentseenirengas, jossa fenoli-OH ja viiden hiilen ketju, sulautuneena rengasjärjestelmään eetteri-O:n kautta."
+  },
+  "note": {
+   "en": "Controlled substance in many jurisdictions. Shown for structure reading only.",
+   "fi": "Monissa maissa valvottu aine. Näytetään vain rakenteen lukemisen harjoitteluun."
+  }
+ },
+ {
+  "id": "cocaine",
+  "category": [
+   "controlled"
+  ],
+  "difficulty": 3,
+  "name": {
+   "en": "Cocaine",
+   "fi": "Kokaiini"
+  },
+  "formula": "C17H21NO4",
+  "smiles": "CN1C2CCC1C(C(C2)OC(=O)c1ccccc1)C(=O)OC",
+  "clue": {
+   "en": "Tropane bicycle (N–CH3 bridge) carrying two esters: a methyl ester and a benzoate.",
+   "fi": "Tropaanibisyklo (N–CH3-silta), jossa kaksi esteriä: metyyliesteri ja bentsoaatti."
+  },
+  "note": {
+   "en": "Controlled substance in many jurisdictions. Shown for structure reading only.",
+   "fi": "Monissa maissa valvottu aine. Näytetään vain rakenteen lukemisen harjoitteluun."
+  },
+  "atoms": [
+   {
+    "i": 0,
+    "el": "C",
+    "x": 1.721,
+    "y": 3.17
+   },
+   {
+    "i": 1,
+    "el": "N",
+    "x": 0.779,
+    "y": 3.388
+   },
+   {
+    "i": 2,
+    "el": "C",
+    "x": 0.818,
+    "y": 4.37
+   },
+   {
+    "i": 3,
+    "el": "C",
+    "x": 0.0,
+    "y": 3.762
+   },
+   {
+    "i": 4,
+    "el": "C",
+    "x": 0.187,
+    "y": 2.758
+   },
+   {
+    "i": 5,
+    "el": "C",
+    "x": 1.164,
+    "y": 2.469
+   },
+   {
+    "i": 6,
+    "el": "C",
+    "x": 2.183,
+    "y": 2.441
+   },
+   {
+    "i": 7,
+    "el": "C",
+    "x": 2.555,
+    "y": 3.39
+   },
+   {
+    "i": 8,
+    "el": "C",
+    "x": 1.783,
+    "y": 4.056
+   },
+   {
+    "i": 9,
+    "el": "O",
+    "x": 3.548,
+    "y": 3.275
+   },
+   {
+    "i": 10,
+    "el": "C",
+    "x": 4.05,
+    "y": 4.14
+   },
+   {
+    "i": 11,
+    "el": "O",
+    "x": 3.527,
+    "y": 4.992
+   },
+   {
+    "i": 12,
+    "el": "C",
+    "x": 5.047,
+    "y": 4.225
+   },
+   {
+    "i": 13,
+    "el": "C",
+    "x": 5.403,
+    "y": 3.291
+   },
+   {
+    "i": 14,
+    "el": "C",
+    "x": 6.374,
+    "y": 3.53
+   },
+   {
+    "i": 15,
+    "el": "C",
+    "x": 6.955,
+    "y": 4.343
+   },
+   {
+    "i": 16,
+    "el": "C",
+    "x": 6.261,
+    "y": 5.063
+   },
+   {
+    "i": 17,
+    "el": "C",
+    "x": 5.27,
+    "y": 5.2
+   },
+   {
+    "i": 18,
+    "el": "C",
+    "x": 2.585,
+    "y": 1.526
+   },
+   {
+    "i": 19,
+    "el": "O",
+    "x": 3.572,
+    "y": 1.687
+   },
+   {
+    "i": 20,
+    "el": "O",
+    "x": 1.788,
+    "y": 0.923
+   },
+   {
+    "i": 21,
+    "el": "C",
+    "x": 2.174,
+    "y": 0.0
+   }
+  ],
+  "bonds": [
+   {
+    "a": 0,
+    "b": 1,
+    "o": 1
+   },
+   {
+    "a": 1,
+    "b": 2,
+    "o": 1
+   },
+   {
+    "a": 2,
+    "b": 3,
+    "o": 1
+   },
+   {
+    "a": 3,
+    "b": 4,
+    "o": 1
+   },
+   {
+    "a": 4,
+    "b": 5,
+    "o": 1
+   },
+   {
+    "a": 5,
+    "b": 6,
+    "o": 1
+   },
+   {
+    "a": 6,
+    "b": 7,
+    "o": 1
+   },
+   {
+    "a": 7,
+    "b": 8,
+    "o": 1
+   },
+   {
+    "a": 7,
+    "b": 9,
+    "o": 1
+   },
+   {
+    "a": 9,
+    "b": 10,
+    "o": 1
+   },
+   {
+    "a": 10,
+    "b": 11,
+    "o": 2
+   },
+   {
+    "a": 10,
+    "b": 12,
+    "o": 1
+   },
+   {
+    "a": 12,
+    "b": 13,
+    "o": 2
+   },
+   {
+    "a": 13,
+    "b": 14,
+    "o": 1
+   },
+   {
+    "a": 14,
+    "b": 15,
+    "o": 2
+   },
+   {
+    "a": 15,
+    "b": 16,
+    "o": 1
+   },
+   {
+    "a": 16,
+    "b": 17,
+    "o": 2
+   },
+   {
+    "a": 6,
+    "b": 18,
+    "o": 1
+   },
+   {
+    "a": 18,
+    "b": 19,
+    "o": 2
+   },
+   {
+    "a": 18,
+    "b": 20,
+    "o": 1
+   },
+   {
+    "a": 20,
+    "b": 21,
+    "o": 1
+   },
+   {
+    "a": 5,
+    "b": 1,
+    "o": 1
+   },
+   {
+    "a": 17,
+    "b": 12,
+    "o": 1
+   },
+   {
+    "a": 8,
+    "b": 2,
+    "o": 1
+   }
+  ]
+ }
+]
