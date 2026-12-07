@@ -15,7 +15,7 @@ Update after every task. Keep short.
 | T07 | molecules batch B (everyday/medicine) | done |
 | T08 | molecules batch C (controlled/complex) | done |
 | T09 | generator geometry | done |
-| T10 | naming engine EN/FI | todo |
+| T10 | naming engine EN/FI | done |
 | T11 | Basics tab | todo |
 | T12 | Naming tab | todo |
 | T13 | Groups tab | todo |
@@ -52,6 +52,8 @@ Status values: `todo | doing | done | blocked`.
 - T08: `tools/roster/c.json` -> `src/data/molecules-c.js` (4 mols, all validate). Morphine and cocaine use roster `atoms`/`bonds` hand-layout (RDKit coords relaxed by spring/repulsion script; groups still auto from SMILES). Note text copied from `common.controlled_note`.
 
 - T09: `Chem.gen` in 12-gen.js (`validate/normalize/build/allSpecs/key`), strings in `src/data/ui-gen.js`, `test/gen.test.mjs`. `build` throws on an invalid spec (normalize first). `allSpecs()` returns canonical specs (irrelevant fields = 1): the spec 04 validity rules give exactly 250, not >300, so the test asserts >200. Mol ids `gen:chain-4-ane-alcohol-2`, `gen:chain-4-ene-1`, `gen:chain-2-ane-ester-2` (ester last number = alkyl C). `Chem.mol.validate`: ids starting `gen:` allow `-` and empty name AND clue (name relaxed too, since naming T10 isn't there yet). Added extra error key `err.ring_yne`. Group roles: alcohol/amine `group`=[O]/[N]; aldehyde/ketone [C,O]. Naming lookup is lazy via `Chem.naming.name(spec)` -> `{en.full, fi.full}`.
+
+- T10: `Chem.naming` in 13-naming.js (`name/suffixFor/stemTable`; table block at top), strings in `src/data/ui-naming.js`, `test/naming.test.mjs`. Parts carry extra fields (`n`, `pos`, `sat`, `group`); `explain` keys: `naming.explain.<kind>` (saturation: `.ane/.ene/.yne`). Invalid spec -> `{ok:false,errors,en:null,fi:null}`. Trivial FI for ethylene is `null`. Valid spec count is 250 (spec said >300), see T09. `gen.build` mol.name now real names.
 
 ## Known gaps
 (none yet)
