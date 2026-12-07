@@ -1,17 +1,19 @@
 import { loadChem } from '../test/helpers/load.mjs';
 
 const Chem = loadChem();
-if (!(Chem.mol && Chem.mol.validate)) {
-  console.log('validator not available yet');
-  process.exit(0);
-}
 let bad = 0;
+const fail = (msg) => { bad++; console.error(msg); };
+
+const seen = new Set();
 for (const m of Chem.data.molecules) {
-  const errs = Chem.mol.validate(m) || [];
-  if (errs.length) {
-    bad++;
-    console.error(`${m.id}: ${errs.join('; ')}`);
-  }
+  if (seen.has(m.id)) fail(`${m.id}: duplicate id`);
+  seen.add(m.id);
+  const r = Chem.mol.validate(m);
+  if (!r.ok) fail(`${m.id}: ${r.errors.join('; ')}`);
 }
-console.log(`${Chem.data.molecules.length} molecules, ${bad} invalid`);
+for (const [id, g] of Object.entries(Chem.data.groups)) {
+  if (!Chem.data.terms[g.term]) fail(`group ${id}: term '${g.term}' not in Chem.data.terms`);
+  if (Chem.data.molecules.length && !Chem.mol.byId(g.example)) fail(`group ${id}: example '${g.example}' not in library`);
+}
+console.log(`${Chem.data.molecules.length} molecules, ${bad} problem(s)`);
 process.exit(bad ? 1 : 0);

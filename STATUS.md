@@ -8,7 +8,7 @@ Update after every task. Keep short.
 | T00 | scaffold, build, test harness, app shell | done |
 | T01 | i18n, terms, markup, storage | done |
 | T02 | glossary data + base UI strings | done |
-| T03 | mol model, validator, groups data | todo |
+| T03 | mol model, validator, groups data | done |
 | T04 | skeletal SVG renderer | todo |
 | T05 | smiles2mol tool | todo |
 | T06 | molecules batch A (basic) | todo |
@@ -38,6 +38,8 @@ Status values: `todo | doing | done | blocked`.
 - T01: `loadChem(opts)` now accepts `{language, localStorage}` and exposes `Chem.__store`/`Chem.__document` (test-only). Coverage scan ignores keys followed by `+` (dynamic, e.g. `'tab.' + id`); declare dynamic keys via `// i18n-keys: a.b, c.d`. `Chem.terms` is created in 02-terms.js.
 
 - T02: `src/data/terms.js` (68 terms, wiki titles only for covalent_bond), `src/data/ui-app.js` (app/tab/common keys), `test/data-terms.test.mjs`; smoke test checks fi/en tab labels differ.
+
+- T03: `Chem.mol` (10-mol.js), `Chem.data.groups` (12 ids; `prefix` only on alcohol/phenol/ether/aromatic), fixtures in `test/fixtures/mols.mjs` (named exports + `all`, `clone`). `validate` returns `{ok, errors}`; `rings` = shortest cycle per bond, deduped. vm-realm objects need JSON round-trip before `deepEqual` in tests.
 
 ## Known gaps
 (none yet)
