@@ -14,6 +14,11 @@
     alkene: ['alkyne', 'aromatic', 'ether'], alkyne: ['alkene', 'aromatic', 'ketone']
   };
 
+  var seeded = null;
+  // Test/UI hook: Chem.quiz.seed(n) makes Chem.quiz.rng() deterministic; seed(null) restores Math.random.
+  Q.seed = function (n) { seeded = n == null ? null : U.mulberry32(n); };
+  Q.rng = function () { return seeded ? seeded() : Math.random(); };
+
   Q.TOPICS = TOPICS;
   Q.CONFUSION = CONFUSION;
   Q.builders = {}; // type -> function(rng, opts) -> question; later tasks register more types

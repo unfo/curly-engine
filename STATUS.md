@@ -21,7 +21,7 @@ Update after every task. Keep short.
 | T13 | Groups tab | done |
 | T14 | Molecules tab | done |
 | T15 | quiz engine | done |
-| T16 | quiz tab UI | todo |
+| T16 | quiz tab UI | done |
 | T17 | Sandbox tab | todo |
 | T19 | molecules batch D (formula-puzzle set) | todo |
 | T20 | formula quiz types + Basics count card | todo |
@@ -62,6 +62,8 @@ Status values: `todo | doing | done | blocked`.
 
 - T13: `32-tab-groups.js`, `data/ui-groups.js`, `styles/31-groups.css`, `test/tab-groups.test.mjs`. Cards are `.group-card[data-group]`, filters `[data-filter]`, chips `.found-chip[data-mol]`. Expanded card redraws svg at larger scale. Smoke test no longer expects groups placeholder. FI strings unflagged.
 - T14: `33-tab-molecules.js`, `data/ui-molecules.js`, `styles/32-molecules.css`, `test/tab-molecules.test.mjs`. List `.mol-item[data-mol]`, cats `[data-cat]`, group chips `[data-group]` (`*` = all groups), `.mol-practice/.mol-reveal/.mol-name/.mol-note`. `params.mol` deep link. Wiki: `m.wiki` (string or {en,fi}) else search fallback. T22 salt-deck section not added. Smoke test no longer expects molecules placeholder.
+
+- T16: `35-tab-quiz.js`, `data/ui-quiz-tab.js`, `styles/33-quiz.css`, `test/tab-quiz.test.mjs`. Added `Chem.quiz.seed(n)`/`Chem.quiz.rng()` in 14-quiz.js. Round state is module-level so lang switch/tab revisit resumes. Generic prompt/option rendering (molId/spec -> svg, else label); prompt text from `quiz.prompt.<type>` if defined. Smoke test no longer expects quiz placeholder. Round view option (ball/skeletal) not built (no formula types yet; T20 adds it, `q.view` is passed to draw style).
 
 ## Known gaps
 (none yet)
