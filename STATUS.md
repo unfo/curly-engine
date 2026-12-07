@@ -7,7 +7,7 @@ Update after every task. Keep short.
 |---|---|---|
 | T00 | scaffold, build, test harness, app shell | done |
 | T01 | i18n, terms, markup, storage | done |
-| T02 | glossary data + base UI strings | todo |
+| T02 | glossary data + base UI strings | done |
 | T03 | mol model, validator, groups data | todo |
 | T04 | skeletal SVG renderer | todo |
 | T05 | smiles2mol tool | todo |
@@ -37,11 +37,13 @@ Status values: `todo | doing | done | blocked`.
 - T00: `tools/files.mjs` exports `sourceFiles()`; `tools/build.mjs` exports `build()`; `test/helpers/load.mjs` exposes `loadChem()` (core is `var Chem`).
 - T01: `loadChem(opts)` now accepts `{language, localStorage}` and exposes `Chem.__store`/`Chem.__document` (test-only). Coverage scan ignores keys followed by `+` (dynamic, e.g. `'tab.' + id`); declare dynamic keys via `// i18n-keys: a.b, c.d`. `Chem.terms` is created in 02-terms.js.
 
+- T02: `src/data/terms.js` (68 terms, wiki titles only for covalent_bond), `src/data/ui-app.js` (app/tab/common keys), `test/data-terms.test.mjs`; smoke test checks fi/en tab labels differ.
+
 ## Known gaps
 (none yet)
 
 ## FI terms flagged uncertain
-(none yet)
+- iupac (IUPAC-nimeäminen), locant (paikkanumero), heterocycle (heterosyklinen yhdiste)
 
 ## Ideas for later
 (none yet)

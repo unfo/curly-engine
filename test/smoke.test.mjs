@@ -33,3 +33,11 @@ test('tokens present for light and dark', async () => {
   assert.match(css, /prefers-color-scheme: dark/);
   assert.match(css, /--bg:#14161a/);
 });
+
+test('tab labels differ between fi and en', async () => {
+  const en = await loadApp({ lang: 'en-US' });
+  const fi = await loadApp({ lang: 'fi-FI' });
+  const txt = (w) => [...w.window.document.querySelectorAll('[role=tab]')].map((x) => x.textContent).join('|');
+  assert.notEqual(txt(en), txt(fi));
+  assert.match(txt(fi), /Perusteet/);
+});
