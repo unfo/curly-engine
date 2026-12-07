@@ -11,7 +11,7 @@ Update after every task. Keep short.
 | T03 | mol model, validator, groups data | done |
 | T04 | skeletal SVG renderer | done |
 | T05 | smiles2mol tool | done |
-| T06 | molecules batch A (basic) | todo |
+| T06 | molecules batch A (basic) | done |
 | T07 | molecules batch B (everyday/medicine) | todo |
 | T08 | molecules batch C (controlled/complex) | todo |
 | T09 | generator geometry | todo |
@@ -44,6 +44,8 @@ Status values: `todo | doing | done | blocked`.
 - T04: `Chem.draw.svg/legend` in 11-draw.js, 11b-draw-hydrogens.js (`_placeHydrogens`), 11c-draw-ball.js (`_ballAtoms`, `legend`); CSS in 20-structures.css; `tools/render-svg.mjs <id|fixture> [--explicit] [--ball] [--highlight=id]`. Trivial fix: `tools/files.mjs` number regex now `^\d+` so `11b-`/`11c-` files load. Highlight blobs are `<g class="hl" opacity=".28">`; `dim` wraps non-highlighted parts in `<g class="dimmed" opacity=".35">`. No rasteriser (rsvg missing; CSS vars) so visual check skipped.
 
 - T05: `tools/smiles2mol.py` (rdkit 2026.09 present), `tools/roster/_test.json`, `tools/README.md`, `test/tools.test.mjs` (skips w/o rdkit). Output loads via `Chem.data.molecules.push`. Nitro verified neutral. Morphine SMILES from spec fails layout rule 6 with the 3 attempts (T08 may need `atoms`/`bonds` hand-layout escape hatch).
+
+- T06: `tools/roster/a.json` -> `src/data/molecules-a.js` (21 mols, all validate, rendered OK). Trivial fix in smiles2mol.py: amine SMARTS now requires a C neighbour (ammonia has no groups). `name` keeps roster parentheses only for isobutane/ethene/ethyne/acetamide/acetaldehyde; acetone/acetic acid/ethyl acetate use plain name + `iupac`.
 
 ## Known gaps
 (none yet)

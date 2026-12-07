@@ -36,7 +36,7 @@ GROUPS = [
     ("alcohol", "[CX4][OX2H1]", None),
     ("phenol", "[c][OX2H1]", None),
     ("ether", "[#6][OX2H0;!$(O-C=O)][#6]", None),
-    ("amine", "[NX3;!a;!$(N[#6]=[O,N,S])]", None),
+    ("amine", "[NX3;!a;$(N[#6]);!$(N[#6]=[O,N,S])]", None),
     ("alkene", "[C;!a]=[C;!a]", None),
     ("alkyne", "[C]#[C]", None),
     ("aromatic", "c1ccccc1", None),
