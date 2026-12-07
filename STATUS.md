@@ -17,7 +17,7 @@ Update after every task. Keep short.
 | T09 | generator geometry | done |
 | T10 | naming engine EN/FI | done |
 | T11 | Basics tab | done |
-| T12 | Naming tab | todo |
+| T12 | Naming tab | done |
 | T13 | Groups tab | todo |
 | T14 | Molecules tab | todo |
 | T15 | quiz engine | done |
@@ -58,6 +58,7 @@ Status values: `todo | doing | done | blocked`.
 - T15: `Chem.quiz` in 14-quiz.js, strings `src/data/ui-quiz.js`, `test/quiz.test.mjs`. Only the 4 ticket topics have builders (`Chem.quiz.builders[type]`; T20/T22 register more; `Chem.quiz.types()` lists registered; `TOPICS`/`weights` cover all 7). Question has extra `key` (prompt id) and `subject`; round ids are `q-1..q-10`. Prompt kinds: name_to_structure `{kind:'name',labelEn,labelFi}`; structure_to_name `{kind:'mol',spec}`; spot_group `{kind:'group',spec|molId,groupId,atoms}` (multi: `{molId,multi:true}`); match_product `{kind:'product',molId,labelEn,labelFi}` (name shown, options kind `mol`) or `{kind:'mol',molId}` (options kind `product`). Explain/hint vars are language-neutral ids (`group`, `suffix:{en,fi}`, `molId`, `groups`); UI resolves `{name}/{look}/{clue}/{group}`. Signature uses element/degree/bond-orders plus neighbour shapes (radius 1). Level pools: L1 alkane/cycloalkane/alcohol(pos 1), L2 + ene/yne/ketone/acid/amine/aldehyde (n<=6, default positions), L3 all 250. match_product answers limited to difficulty <= level. `round` guarantees >= 3 distinct types in the first slots.
 
 - T11: `30-tab-basics.js`, `ui-basics.js`, `styles/30-basics.css`, `test/tab-basics.test.mjs`. `Chem.gen.build` returns `{mol,atomRoles}`. Marker `T20-INSERT` in render() is where the section 8 card goes (before the no_3d footer). Smoke test no longer expects the placeholder for basics.
+- T12: `29-name-segments.js` (`Chem.ui.nameSegments(parts,{onActive,activeIndex})`, fires on click/hover/focus), `31-tab-naming.js`, `data/naming-examples.js`, `data/ui-naming-tab.js`, `styles/30-naming.css`, `test/tab-naming.test.mjs`. Tab accepts `params.spec` to preselect a matching example. Smoke test no longer expects the naming placeholder.
 
 ## Known gaps
 (none yet)
