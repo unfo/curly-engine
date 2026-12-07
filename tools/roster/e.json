@@ -1,0 +1,165 @@
+[
+ {
+  "id": "chloroform",
+  "category": [
+   "solvent"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Chloroform",
+   "fi": "Kloroformi"
+  },
+  "formula": "CHCl3",
+  "formulaDisplay": "CHCl3",
+  "smiles": "ClC(Cl)Cl",
+  "clue": {
+   "en": "One carbon, one H, three Cl.",
+   "fi": "Yksi hiili, yksi H ja kolme Cl:aa."
+  }
+ },
+ {
+  "id": "dichloromethane",
+  "category": [
+   "solvent"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Dichloromethane (methylene chloride)",
+   "fi": "Dikloorimetaani"
+  },
+  "formula": "CH2Cl2",
+  "formulaDisplay": "CH2Cl2",
+  "smiles": "ClCCl",
+  "clue": {
+   "en": "One carbon, two H, two Cl.",
+   "fi": "Yksi hiili, kaksi H:ta ja kaksi Cl:aa."
+  }
+ },
+ {
+  "id": "carbon_tetrachloride",
+  "category": [
+   "solvent"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Carbon tetrachloride",
+   "fi": "Hiilitetrakloridi"
+  },
+  "formula": "CCl4",
+  "formulaDisplay": "CCl4",
+  "smiles": "ClC(Cl)(Cl)Cl",
+  "clue": {
+   "en": "One carbon with four Cl and no H.",
+   "fi": "Yksi hiili ja neljä Cl:aa, ei lainkaan H:ta."
+  }
+ },
+ {
+  "id": "hydrogen_peroxide",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Hydrogen peroxide",
+   "fi": "Vetyperoksidi"
+  },
+  "formula": "H2O2",
+  "formulaDisplay": "H2O2",
+  "smiles": "OO",
+  "clue": {
+   "en": "Water with an extra O: H–O–O–H.",
+   "fi": "Vesi, jossa on ylimääräinen O: H–O–O–H."
+  }
+ },
+ {
+  "id": "hydrogen_sulfide",
+  "category": [
+   "basic"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Hydrogen sulfide",
+   "fi": "Rikkivety"
+  },
+  "formula": "H2S",
+  "formulaDisplay": "H2S",
+  "smiles": "S",
+  "clue": {
+   "en": "Like water, but S instead of O: H–S–H.",
+   "fi": "Kuin vesi, mutta O:n tilalla S: H–S–H."
+  }
+ },
+ {
+  "id": "hydrogen_cyanide",
+  "category": [
+   "basic"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Hydrogen cyanide",
+   "fi": "Syaanivety"
+  },
+  "formula": "CHN",
+  "formulaDisplay": "HCN",
+  "smiles": "C#N",
+  "clue": {
+   "en": "H, C and N in a line, with a triple bond C≡N.",
+   "fi": "H, C ja N peräkkäin, C≡N on kolmoissidos."
+  }
+ },
+ {
+  "id": "formic_acid",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Formic acid (methanoic acid)",
+   "fi": "Muurahaishappo (metaanihappo)"
+  },
+  "formula": "CH2O2",
+  "formulaDisplay": "HCOOH",
+  "smiles": "OC=O",
+  "clue": {
+   "en": "The smallest carboxylic acid: one carbon with C=O and OH.",
+   "fi": "Pienin karboksyylihappo: yksi hiili, jossa C=O ja OH."
+  }
+ },
+ {
+  "id": "sulfuric_acid",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Sulfuric acid",
+   "fi": "Rikkihappo"
+  },
+  "formula": "H2O4S",
+  "formulaDisplay": "H2SO4",
+  "smiles": "OS(O)(=O)=O",
+  "clue": {
+   "en": "One S with two OH and two S=O.",
+   "fi": "Yksi S, jossa kaksi OH-ryhmää ja kaksi S=O-sidosta."
+  }
+ },
+ {
+  "id": "naphthalene",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Naphthalene",
+   "fi": "Naftaleeni"
+  },
+  "formula": "C10H8",
+  "formulaDisplay": "C10H8",
+  "smiles": "c1ccc2ccccc2c1",
+  "clue": {
+   "en": "Two benzene rings sharing one side. The single-ring aromatic pattern does not apply, so no group is marked.",
+   "fi": "Kaksi bentseenirengasta jakavat yhden sivun. Yhden renkaan aromaattinen kuvio ei sovi, joten ryhmää ei merkitä."
+  },
+  "groups": []
+ }
+]

@@ -25,7 +25,7 @@ Update after every task. Keep short.
 | T17 | Sandbox tab | done |
 | T19 | molecules batch D (formula-puzzle set) | done |
 | T20 | formula quiz types + Basics count card | todo |
-| T21 | molecules batch E (extra covalent) | todo |
+| T21 | molecules batch E (extra covalent) | done |
 | T22 | salt/mineral deck + name→formula quiz | todo |
 | T18 | integration, QA, polish, PR (run last) | todo |
 
@@ -77,3 +77,5 @@ Status values: `todo | doing | done | blocked`.
 
 ## Ideas for later
 (none yet)
+
+- T21: `tools/roster/e.json` -> `src/data/molecules-e.js` (9 mols, all validate; 50 total), `test/molecules-e.test.mjs`. Naphthalene uses roster `groups: []` override (tool's SMARTS would tag it aromatic; spec says empty).
