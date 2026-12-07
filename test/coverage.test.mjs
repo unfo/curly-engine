@@ -47,3 +47,18 @@ test('ui entries and terms have non-empty en and fi', () => {
   for (const [k, v] of Object.entries(C.data.terms)) if (!v.en || !v.fi) bad.push('term:' + k);
   assert.deepEqual(bad, []);
 });
+
+test('global: group terms/examples resolve, molecules bilingual', () => {
+  const bad = [];
+  const ids = new Set(C.data.molecules.map((m) => m.id));
+  for (const [id, g] of Object.entries(C.data.groups)) {
+    if (!C.data.terms[g.term]) bad.push('group term ' + id);
+    if (!ids.has(g.example)) bad.push('group example ' + id);
+    for (const f of ['look']) if (!g[f] || !g[f].en || !g[f].fi) bad.push('group ' + f + ' ' + id);
+  }
+  for (const m of C.data.molecules) {
+    if (!m.name || !m.name.en || !m.name.fi) bad.push('name ' + m.id);
+    if (!m.clue || !m.clue.en || !m.clue.fi) bad.push('clue ' + m.id);
+  }
+  assert.deepEqual(bad, []);
+});

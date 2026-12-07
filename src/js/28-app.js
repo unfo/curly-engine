@@ -80,7 +80,9 @@
   }
 
   Chem.app.registerTab = function (def) {
-    if (!find(def.id)) tabs.push(def);
+    if (find(def.id)) return;
+    tabs.push(def);
+    tabs.sort(function (a, b) { return IDS.indexOf(a.id) - IDS.indexOf(b.id); });
   };
   Chem.app.hasTab = function (id) { return !!find(id); };
   Chem.app.go = go;

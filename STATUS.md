@@ -27,7 +27,7 @@ Update after every task. Keep short.
 | T20 | formula quiz types + Basics count card | done |
 | T21 | molecules batch E (extra covalent) | done |
 | T22 | salt/mineral deck + name→formula quiz | done |
-| T18 | integration, QA, polish, PR (run last) | todo |
+| T18 | integration, QA, polish, PR (run last) | done |
 
 Status values: `todo | doing | done | blocked`.
 
@@ -70,16 +70,24 @@ Status values: `todo | doing | done | blocked`.
 - T19: `tools/roster/d.json` -> `src/data/molecules-d.js` (6 mols, all validate; 41 total), `test/molecules-d.test.mjs`. HCl roster formula is `HCl` (tool Hill order, no C).
 
 ## Known gaps
-(none yet)
+- No PR opened (user did not ask); work is pushed on branch `claude/festive-noether-vd024q`.
+- Screenshots are viewport-only (1000x800), not full page.
+- Finnish strings were not reviewed by a native speaker.
 
 ## FI terms flagged uncertain
 - iupac (IUPAC-nimeäminen), locant (paikkanumero), heterocycle (heterosyklinen yhdiste)
 
 ## Ideas for later
-(none yet)
+- Native-speaker review of Finnish terms and salt/mineral names.
+- Stereochemistry (wedge bonds) and more ring systems.
+- Spaced-repetition quiz scheduling.
+- Printable worksheet export.
+- Molecule thumbnails in the list (lazy).
 
 - T21: `tools/roster/e.json` -> `src/data/molecules-e.js` (9 mols, all validate; 50 total), `test/molecules-e.test.mjs`. Naphthalene uses roster `groups: []` override (tool's SMARTS would tag it aromatic; spec says empty).
 
 - T20: `14b-quiz-formula.js` (builders `structure_to_formula`, `name_formula_pair`; `Chem.quiz.countsText`), `data/ui-quiz-formula.js`, `data/ui-basics-count.js`. Options use Hill-order formula strings for all choices (avoids `CH3OH` vs `CH4O` giveaway); `formulaDisplay` appears only in the explanation vars. Options: kind `formula`/`pair` with `formula`, UI renders via `formulaHtml`. `q.view` ('ball' default, from `opts.view`); quiz UI has ball/skeletal buttons on start screen and in-question (`[data-view]`), persisted via `Chem.storage.patch({view})`. Pools: level 1 <= 8 heavy atoms, level 2 <= 15, level 3 <= 25 (library only). Basics section 8 = 8th `<details>`.
 
 - T22: `data/saltdeck.js` (10 entries), `10b-salts.js` (`Chem.mol.ionsText/deckErrors/parseGeneric`; `ionHtml` in 10-mol.js accepts `{sym,charge}` or `'HCO3-'`/`'SO4^2-'`), `14c-quiz-name-formula.js` (`name_to_formula`; formula options Hill for molecules, as written for deck; level 3 picks deck 40%; reverse prompt `{kind:'formula'}`), `data/ui-quiz-deck.js`, `data/ui-deck.js`, deck `<details class=deck>` in Molecules tab (rows `.deck-item[data-deck]`, search matches it). Exposed `Chem.quiz.hillOf/variantsOf` from 14b. Validator checks deck. tab-quiz multi test seed changed 11->14 (round mix shifted with new type). FI names flagged `// FI?` in saltdeck.js.
+
+- T18: removed `36-placeholders.js`; `test/integration.test.mjs` (tabs via go/hash EN+FI, no `⟦`, cross-links, lang toggle + `<html lang>`, arrow keys, button names, svg titles, WCAG contrast, size/render budget); global coverage added to `coverage.test.mjs`; `tools/screenshots.mjs` + 24 PNGs in `docs/screens/`; README written. Bug fix: tab order was sandbox before quiz (registration order); `registerTab` now sorts by the canonical id order. FI? flags: terms.js, ui-naming.js, saltdeck.js. dist is ~248 KB.
