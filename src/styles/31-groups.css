@@ -1,0 +1,15 @@
+.groups-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: .5em 0; }
+.groups-filters button { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); cursor: pointer; }
+.groups-filters button[aria-pressed=true] { border-color: var(--accent); font-weight: 600; }
+.groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; align-items: start; }
+.group-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.group-card.open { grid-column: 1 / -1; border-color: var(--accent); }
+.group-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.group-term { font-weight: 600; }
+.group-suffix { color: var(--ink-2); font-size: .9em; }
+.group-body { padding: 0 10px 10px; }
+.group-ab { display: inline-block; padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+.group-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.found-chip { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); cursor: pointer; }
+.groups-compare { margin: 1em 0; }
+.groups-compare-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }

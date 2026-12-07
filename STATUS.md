@@ -18,7 +18,7 @@ Update after every task. Keep short.
 | T10 | naming engine EN/FI | done |
 | T11 | Basics tab | done |
 | T12 | Naming tab | done |
-| T13 | Groups tab | todo |
+| T13 | Groups tab | done |
 | T14 | Molecules tab | todo |
 | T15 | quiz engine | done |
 | T16 | quiz tab UI | todo |
@@ -59,6 +59,8 @@ Status values: `todo | doing | done | blocked`.
 
 - T11: `30-tab-basics.js`, `ui-basics.js`, `styles/30-basics.css`, `test/tab-basics.test.mjs`. `Chem.gen.build` returns `{mol,atomRoles}`. Marker `T20-INSERT` in render() is where the section 8 card goes (before the no_3d footer). Smoke test no longer expects the placeholder for basics.
 - T12: `29-name-segments.js` (`Chem.ui.nameSegments(parts,{onActive,activeIndex})`, fires on click/hover/focus), `31-tab-naming.js`, `data/naming-examples.js`, `data/ui-naming-tab.js`, `styles/30-naming.css`, `test/tab-naming.test.mjs`. Tab accepts `params.spec` to preselect a matching example. Smoke test no longer expects the naming placeholder.
+
+- T13: `32-tab-groups.js`, `data/ui-groups.js`, `styles/31-groups.css`, `test/tab-groups.test.mjs`. Cards are `.group-card[data-group]`, filters `[data-filter]`, chips `.found-chip[data-mol]`. Expanded card redraws svg at larger scale. Smoke test no longer expects groups placeholder. FI strings unflagged.
 
 ## Known gaps
 (none yet)
