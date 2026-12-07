@@ -134,9 +134,10 @@
     var errs = [];
     function err(s) { errs.push(s); }
     if (!mol || typeof mol !== 'object') return { ok: false, errors: ['not an object'] };
-    if (!mol.id || !/^[a-z0-9_]+$/.test(mol.id)) err('bad id');
-    if (!nonEmptyLang(mol.name)) err('name.en/fi missing');
-    if (!nonEmptyLang(mol.clue)) err('clue.en/fi missing');
+    var isGen = /^gen:/.test(mol.id || ''); // generated molecules: ids like gen:chain-4-ane, name/clue may be empty
+    if (!mol.id || !(isGen ? /^gen:[a-z0-9_-]+$/ : /^[a-z0-9_]+$/).test(mol.id)) err('bad id');
+    if (!isGen && !nonEmptyLang(mol.name)) err('name.en/fi missing');
+    if (!isGen && !nonEmptyLang(mol.clue)) err('clue.en/fi missing');
     if (!mol.formula) err('formula missing');
     if (!Array.isArray(mol.atoms) || !mol.atoms.length) { err('atoms missing'); return { ok: false, errors: errs }; }
     if (!Array.isArray(mol.bonds)) { err('bonds missing'); return { ok: false, errors: errs }; }

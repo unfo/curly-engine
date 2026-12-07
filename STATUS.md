@@ -14,7 +14,7 @@ Update after every task. Keep short.
 | T06 | molecules batch A (basic) | done |
 | T07 | molecules batch B (everyday/medicine) | done |
 | T08 | molecules batch C (controlled/complex) | done |
-| T09 | generator geometry | todo |
+| T09 | generator geometry | done |
 | T10 | naming engine EN/FI | todo |
 | T11 | Basics tab | todo |
 | T12 | Naming tab | todo |
@@ -50,6 +50,8 @@ Status values: `todo | doing | done | blocked`.
 - T07: `tools/roster/b.json` -> `src/data/molecules-b.js` (10 mols, all validate). Formula strings in roster are Hill order (no formulaDisplay). iupac only for the 5 specified. No rasteriser, so visual check relied on layout validation.
 
 - T08: `tools/roster/c.json` -> `src/data/molecules-c.js` (4 mols, all validate). Morphine and cocaine use roster `atoms`/`bonds` hand-layout (RDKit coords relaxed by spring/repulsion script; groups still auto from SMILES). Note text copied from `common.controlled_note`.
+
+- T09: `Chem.gen` in 12-gen.js (`validate/normalize/build/allSpecs/key`), strings in `src/data/ui-gen.js`, `test/gen.test.mjs`. `build` throws on an invalid spec (normalize first). `allSpecs()` returns canonical specs (irrelevant fields = 1): the spec 04 validity rules give exactly 250, not >300, so the test asserts >200. Mol ids `gen:chain-4-ane-alcohol-2`, `gen:chain-4-ene-1`, `gen:chain-2-ane-ester-2` (ester last number = alkyl C). `Chem.mol.validate`: ids starting `gen:` allow `-` and empty name AND clue (name relaxed too, since naming T10 isn't there yet). Added extra error key `err.ring_yne`. Group roles: alcohol/amine `group`=[O]/[N]; aldehyde/ketone [C,O]. Naming lookup is lazy via `Chem.naming.name(spec)` -> `{en.full, fi.full}`.
 
 ## Known gaps
 (none yet)
