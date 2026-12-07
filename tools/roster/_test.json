@@ -1,0 +1,10 @@
+[
+  {"id":"ethanol","category":["everyday"],"difficulty":1,
+   "name":{"en":"Ethanol","fi":"Etanoli"},"iupac":{"en":"ethanol","fi":"etanoli"},
+   "formula":"C2H6O","formulaDisplay":"C2H5OH","smiles":"CCO",
+   "clue":{"en":"Two carbons in a chain with an OH on the end.","fi":"Kaksi hiiltä ketjussa ja OH päässä."}},
+  {"id":"aspirin","category":["medicine"],"difficulty":2,
+   "name":{"en":"Aspirin","fi":"Aspiriini"},
+   "formula":"C9H8O4","smiles":"CC(=O)Oc1ccccc1C(=O)O",
+   "clue":{"en":"Benzene ring carrying an ester and a carboxylic acid next to each other.","fi":"Bentseenirengas, jossa vierekkäin esteri ja karboksyylihappo."}}
+]

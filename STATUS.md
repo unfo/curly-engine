@@ -10,7 +10,7 @@ Update after every task. Keep short.
 | T02 | glossary data + base UI strings | done |
 | T03 | mol model, validator, groups data | done |
 | T04 | skeletal SVG renderer | done |
-| T05 | smiles2mol tool | todo |
+| T05 | smiles2mol tool | done |
 | T06 | molecules batch A (basic) | todo |
 | T07 | molecules batch B (everyday/medicine) | todo |
 | T08 | molecules batch C (controlled/complex) | todo |
@@ -42,6 +42,8 @@ Status values: `todo | doing | done | blocked`.
 - T03: `Chem.mol` (10-mol.js), `Chem.data.groups` (12 ids; `prefix` only on alcohol/phenol/ether/aromatic), fixtures in `test/fixtures/mols.mjs` (named exports + `all`, `clone`). `validate` returns `{ok, errors}`; `rings` = shortest cycle per bond, deduped. vm-realm objects need JSON round-trip before `deepEqual` in tests.
 
 - T04: `Chem.draw.svg/legend` in 11-draw.js, 11b-draw-hydrogens.js (`_placeHydrogens`), 11c-draw-ball.js (`_ballAtoms`, `legend`); CSS in 20-structures.css; `tools/render-svg.mjs <id|fixture> [--explicit] [--ball] [--highlight=id]`. Trivial fix: `tools/files.mjs` number regex now `^\d+` so `11b-`/`11c-` files load. Highlight blobs are `<g class="hl" opacity=".28">`; `dim` wraps non-highlighted parts in `<g class="dimmed" opacity=".35">`. No rasteriser (rsvg missing; CSS vars) so visual check skipped.
+
+- T05: `tools/smiles2mol.py` (rdkit 2026.09 present), `tools/roster/_test.json`, `tools/README.md`, `test/tools.test.mjs` (skips w/o rdkit). Output loads via `Chem.data.molecules.push`. Nitro verified neutral. Morphine SMILES from spec fails layout rule 6 with the 3 attempts (T08 may need `atoms`/`bonds` hand-layout escape hatch).
 
 ## Known gaps
 (none yet)
