@@ -1,0 +1,110 @@
+[
+ {
+  "id": "methanol",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Methanol",
+   "fi": "Metanoli"
+  },
+  "formula": "CH4O",
+  "formulaDisplay": "CH3OH",
+  "smiles": "CO",
+  "clue": {
+   "en": "One carbon with an OH. 'meth-' = 1 C, '-ol' = alcohol.",
+   "fi": "Yksi hiili ja OH. 'met-' = 1 C, '-oli' = alkoholi."
+  }
+ },
+ {
+  "id": "octane",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Octane",
+   "fi": "Oktaani"
+  },
+  "formula": "C8H18",
+  "formulaDisplay": "C8H18",
+  "smiles": "CCCCCCCC",
+  "clue": {
+   "en": "Zigzag chain of eight carbons, only single bonds, all other bonds are H.",
+   "fi": "Siksak-ketju, jossa kahdeksan hiiltä, vain yksinkertaisia sidoksia, kaikki muut sidokset ovat H:lle."
+  }
+ },
+ {
+  "id": "carbon_dioxide",
+  "category": [
+   "basic"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Carbon dioxide",
+   "fi": "Hiilidioksidi"
+  },
+  "formula": "CO2",
+  "formulaDisplay": "CO2",
+  "smiles": "O=C=O",
+  "clue": {
+   "en": "Carbon in the middle, double bond to an oxygen on each side. Linear.",
+   "fi": "Hiili keskellä, kaksoissidos happeen kummallakin puolella. Lineaarinen."
+  }
+ },
+ {
+  "id": "hydrogen_chloride",
+  "category": [
+   "basic"
+  ],
+  "difficulty": 1,
+  "name": {
+   "en": "Hydrogen chloride",
+   "fi": "Vetykloridi"
+  },
+  "formula": "ClH",
+  "formulaDisplay": "HCl",
+  "smiles": "Cl",
+  "clue": {
+   "en": "Two atoms only: H and Cl, one single bond.",
+   "fi": "Vain kaksi atomia: H ja Cl, yksi yksinkertainen sidos."
+  }
+ },
+ {
+  "id": "phosphoric_acid",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 2,
+  "name": {
+   "en": "Phosphoric acid",
+   "fi": "Fosforihappo"
+  },
+  "formula": "H3O4P",
+  "formulaDisplay": "H3PO4",
+  "smiles": "OP(O)(O)=O",
+  "clue": {
+   "en": "Phosphorus in the middle: one P=O and three P–OH.",
+   "fi": "Fosfori keskellä: yksi P=O ja kolme P–OH."
+  }
+ },
+ {
+  "id": "tnt",
+  "category": [
+   "everyday"
+  ],
+  "difficulty": 3,
+  "name": {
+   "en": "TNT (trinitrotoluene)",
+   "fi": "TNT (trinitrotolueeni)"
+  },
+  "formula": "C7H5N3O6",
+  "formulaDisplay": "C7H5N3O6",
+  "smiles": "Cc1c(cc(cc1[N+](=O)[O-])[N+](=O)[O-])[N+](=O)[O-]",
+  "clue": {
+   "en": "Benzene ring with one methyl and three nitro groups (–NO2: N with two O).",
+   "fi": "Bentseenirengas, jossa yksi metyyli ja kolme nitroryhmää (–NO2: N ja kaksi O)."
+  }
+ }
+]

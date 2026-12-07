@@ -36,7 +36,7 @@ GROUPS = [
     ("alcohol", "[CX4][OX2H1]", None),
     ("phenol", "[c][OX2H1]", None),
     ("ether", "[#6][OX2H0;!$(O-C=O)][#6]", None),
-    ("amine", "[NX3;!a;$(N[#6]);!$(N[#6]=[O,N,S])]", None),
+    ("amine", "[NX3;!a;$(N[#6]);!$(N[#6]=[O,N,S]);!$(N=O)]", None),
     ("alkene", "[C;!a]=[C;!a]", None),
     ("alkyne", "[C]#[C]", None),
     ("aromatic", "c1ccccc1", None),
@@ -141,7 +141,10 @@ def build(entry):
         if a.GetSymbol() not in ALLOWED:
             fail("%s: element %s not allowed" % (eid, a.GetSymbol()))
     formula = rdMolDescriptors.CalcMolFormula(orig)
-    if formula != entry["formula"]:
+    def _counts(f):
+        import re
+        return sorted((e, int(n or 1)) for e, n in re.findall(r"([A-Z][a-z]?)(\d*)", f))
+    if _counts(formula) != _counts(entry["formula"]):  # element order may differ (JS Hill: ClH)
         fail("%s: formula mismatch: roster %s, SMILES gives %s" % (eid, entry["formula"], formula))
 
     groups = entry["groups"] if "groups" in entry else find_groups(orig)

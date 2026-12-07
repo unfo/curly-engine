@@ -23,7 +23,7 @@ Update after every task. Keep short.
 | T15 | quiz engine | done |
 | T16 | quiz tab UI | done |
 | T17 | Sandbox tab | done |
-| T19 | molecules batch D (formula-puzzle set) | todo |
+| T19 | molecules batch D (formula-puzzle set) | done |
 | T20 | formula quiz types + Basics count card | todo |
 | T21 | molecules batch E (extra covalent) | todo |
 | T22 | salt/mineral deck + name→formula quiz | todo |
@@ -66,6 +66,8 @@ Status values: `todo | doing | done | blocked`.
 - T16: `35-tab-quiz.js`, `data/ui-quiz-tab.js`, `styles/33-quiz.css`, `test/tab-quiz.test.mjs`. Added `Chem.quiz.seed(n)`/`Chem.quiz.rng()` in 14-quiz.js. Round state is module-level so lang switch/tab revisit resumes. Generic prompt/option rendering (molId/spec -> svg, else label); prompt text from `quiz.prompt.<type>` if defined. Smoke test no longer expects quiz placeholder. Round view option (ball/skeletal) not built (no formula types yet; T20 adds it, `q.view` is passed to draw style).
 
 - T17: `34-tab-sandbox.js`, `data/ui-sandbox.js`, `styles/34-sandbox.css`, `test/tab-sandbox.test.mjs`. Controls `[data-ctl=family|n-range|unsat|unsatPos|group|groupPos|ester-range]`, presets `[data-preset]`, `.sandbox-random/.sandbox-copy/.sandbox-notice`. Whole tab repaints on change (focus restored by data-ctl). Notice lists only fields auto-adjusted beyond the one the user changed. Group options disabled when a candidate spec with that group fails `Chem.gen.validate`. Smoke test no longer expects sandbox placeholder.
+
+- T19: `tools/roster/d.json` -> `src/data/molecules-d.js` (6 mols, all validate; 41 total), `test/molecules-d.test.mjs`. HCl roster formula is `HCl` (tool Hill order, no C).
 
 ## Known gaps
 (none yet)
